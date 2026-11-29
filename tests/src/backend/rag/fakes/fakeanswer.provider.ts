@@ -5,6 +5,7 @@ import type {
 } from '../../../../../src/backend/rag/domain/conversation/conversationtransform.types.js';
 import type {
   ContactNeed,
+  LanguageRequest,
   QuestionIntent,
   QuestionPurpose,
 } from '../../../../../src/backend/rag/domain/conversation/questionintent.types.js';
@@ -18,6 +19,8 @@ export interface IFakeAnswerProviderBehavior {
   contactNeed?: ContactNeed;
   intentResponse?: string;
   language?: string;
+  languageRequest?: LanguageRequest;
+  answerLanguage?: string;
   plan?: Partial<IRetrievalPlan>;
   generatedAnswer?: string;
   insufficientContextAnswer?: string;
@@ -49,6 +52,8 @@ export function createFakeAnswerProvider(
     contactNeed = 'none',
     intentResponse = '',
     language = 'en',
+    languageRequest = 'none',
+    answerLanguage = '',
     plan,
     generatedAnswer = 'Grounded answer.',
     insufficientContextAnswer = 'Please send us a message so we can help.',
@@ -88,6 +93,8 @@ export function createFakeAnswerProvider(
         contactNeed,
         response: intentResponse,
         language,
+        languageRequest,
+        answerLanguage,
         ...(transformTask ? { task: transformTask } : {}),
       };
     },

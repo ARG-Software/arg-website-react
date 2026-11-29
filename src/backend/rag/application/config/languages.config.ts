@@ -5,13 +5,9 @@ const LANGUAGE_PATTERN = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
 interface ILanguageConfig {
   defaultLanguage: string;
   normalization: Record<string, string>;
-  aliases: Record<string, string>;
 }
 
 const languageConfig = languageConfigJson as ILanguageConfig;
-const normalizedAliases = Object.fromEntries(
-  Object.entries(languageConfig.aliases).map(([name, tag]) => [normalizeLanguageName(name), tag])
-);
 
 export function normalizeLanguageTag(language: string | undefined): string {
   if (!language) return languageConfig.defaultLanguage;
@@ -26,25 +22,6 @@ export function normalizeLanguageTag(language: string | undefined): string {
   }
 
   return languageConfig.normalization[primary] ?? normalizeTagCase(normalized);
-}
-
-export function getLanguageTagForName(languageName: string): string | null {
-  const normalizedName = normalizeLanguageName(languageName);
-  const alias = normalizedAliases[normalizedName];
-
-  if (alias) {
-    return alias;
-  }
-
-  if (LANGUAGE_PATTERN.test(languageName.trim())) {
-    return normalizeLanguageTag(languageName);
-  }
-
-  return null;
-}
-
-function normalizeLanguageName(value: string): string {
-  return value.trim().toLowerCase().replace(/\s+/g, '-');
 }
 
 function normalizeTagCase(tag: string): string {

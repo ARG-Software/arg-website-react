@@ -724,29 +724,24 @@ test('general pricing questions retrieve FAQ pricing context without policy fact
   assert.equal(supabase.calls.matchChunks.length, 0);
 });
 
-test('latest English question overrides stale Portuguese intent language', async () => {
+test('a language requested from now on answers in it and is saved as the preference', async () => {
   const result = await askQuestion({
-    question: 'I want to speak with Jose',
-    messages: [
-      { role: 'user', content: 'Olá, tudo bem?' },
-      { role: 'assistant', content: 'Olá! Está tudo ótimo por aqui.' },
-    ],
+    question: 'Responde-me sempre em espanhol',
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Unsupported answer', {
-      intent: 'unsupported',
-      intentResponse: 'Please ask about ARG Software.',
+      intent: 'small_talk',
+      intentResponse: '¡Claro! A partir de ahora te respondo en español.',
       language: 'pt-PT',
+      languageRequest: 'always',
+      answerLanguage: 'es',
     }),
-    embeddingProvider: createEmbeddingProvider(() => {
-      throw new Error('Embeddings must not be generated for unsupported questions');
-    }),
-    fallbackEmbeddingProvider: createEmbeddingProvider(() => {
-      throw new Error('Embeddings must not be generated for unsupported questions');
-    }),
+    embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
+    fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
   });
 
-  assert.equal(result.language, 'en');
+  assert.equal(result.language, 'es');
+  assert.deepEqual(result.languagePreference, { action: 'set', language: 'es' });
 });
 
 test('general MVP timeline questions retrieve FAQ timeline context', async () => {

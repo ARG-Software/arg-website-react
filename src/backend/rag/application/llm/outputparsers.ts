@@ -4,6 +4,7 @@ import type {
 import type {
   ContactNeed,
   IQuestionIntentResult,
+  LanguageRequest,
   QuestionPurpose,
 } from '../../domain/conversation/questionintent.types.js';
 import type {
@@ -61,6 +62,7 @@ const CONTACT_NEEDS: ContactNeed[] = [
   'architecture_call',
   'send_message',
 ];
+const LANGUAGE_REQUESTS: LanguageRequest[] = ['none', 'once', 'always', 'clear'];
 const CONVERSATION_TRANSFORM_TASKS: ConversationTransformTask[] = [
   'shorten_previous_answer',
   'simplify_previous_answer',
@@ -71,14 +73,14 @@ const CONVERSATION_TRANSFORM_TASKS: ConversationTransformTask[] = [
 
 export function parseIntentResponse(content: string | undefined): IQuestionIntentResult {
   if (!content) {
-    return { intent: RAG_INTENT, purpose: 'general', contactNeed: 'none', response: '', language: '' };
+    return { intent: RAG_INTENT, purpose: 'general', contactNeed: 'none', response: '', language: '', languageRequest: 'none', answerLanguage: '' };
   }
 
   try {
     const parsed = JSON.parse(content);
 
     if (!QUESTION_INTENTS.includes(parsed.intent)) {
-      return { intent: RAG_INTENT, purpose: 'general', contactNeed: 'none', response: '', language: '' };
+      return { intent: RAG_INTENT, purpose: 'general', contactNeed: 'none', response: '', language: '', languageRequest: 'none', answerLanguage: '' };
     }
 
     const task = parseConversationTransformTask(parsed.task);
@@ -92,12 +94,17 @@ export function parseIntentResponse(content: string | undefined): IQuestionInten
         typeof parsed.language === 'string' && parsed.language.length <= 20
           ? parsed.language.trim()
           : '',
+      languageRequest: LANGUAGE_REQUESTS.includes(parsed.languageRequest) ? parsed.languageRequest : 'none',
+      answerLanguage:
+        typeof parsed.answerLanguage === 'string' && parsed.answerLanguage.length <= 20
+          ? parsed.answerLanguage.trim()
+          : '',
       ...(parsed.intent === 'conversation_transform'
         ? { task: task || 'simplify_previous_answer' }
         : {}),
     };
   } catch {
-    return { intent: RAG_INTENT, purpose: 'general', contactNeed: 'none', response: '', language: '' };
+    return { intent: RAG_INTENT, purpose: 'general', contactNeed: 'none', response: '', language: '', languageRequest: 'none', answerLanguage: '' };
   }
 }
 

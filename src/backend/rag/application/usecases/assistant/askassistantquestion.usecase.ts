@@ -4,10 +4,7 @@ import type { IChatMessage } from '../../../domain/conversation/chatmessage.type
 import type { ConversationTransformTask } from '../../../domain/conversation/conversationtransform.types.js';
 import type { IAskQuestionResult } from '../../../domain/answers/assistantanswer.types.js';
 import type { IRetrievedContext } from '../../../domain/sources/retrievedcontext.types.js';
-import {
-  detectLatestQuestionLanguage,
-  resolveLanguagePolicy,
-} from '../../../domain/assistant/languagepolicy.js';
+import { resolveLanguagePolicy } from '../../../domain/assistant/languagepolicy.js';
 import { createRoutedRetrievalItems } from '../../../domain/routing/retrievalitems.js';
 import { mergeRetrievedContexts } from '../../../domain/sources/contextmerge.js';
 import { createAssistantActions, createInsufficientContextActions } from '../../../domain/assistant/actions.js';
@@ -20,7 +17,6 @@ import {
 } from '../../../domain/conversation/inputvalidation.js';
 import type { IRagConfig } from '../../config/irag.configuration.js';
 import type { ILlmProvider } from '../../ports/iproviderports.js';
-import { getLanguageTagForName } from '../../config/languages.config.js';
 import {
   getHomepageSectionScope,
   getKnownProjectNames,
@@ -78,12 +74,11 @@ export class AskAssistantQuestionUseCase {
       getStaticPageSourceKeys,
     });
     const intent = await this.answerProvider.classifyQuestionIntent(question, messages, pageContext);
-    const detectedLanguage = detectLatestQuestionLanguage(question) || normalizeLanguage(intent.language);
     const languagePolicy = resolveLanguagePolicy({
-      question,
-      detectedLanguage,
+      detectedLanguage: normalizeLanguage(intent.language),
       preferredLanguage: input.preferredLanguage,
-      getLanguageTagForName,
+      languageRequest: intent.languageRequest,
+      answerLanguage: intent.answerLanguage ? normalizeLanguage(intent.answerLanguage) : '',
     });
     const responseLanguage = languagePolicy.responseLanguage;
     const languagePreference = createLanguagePreferenceResult(languagePolicy);

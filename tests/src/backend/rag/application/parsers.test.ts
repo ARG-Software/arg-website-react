@@ -20,6 +20,8 @@ test('intent parser accepts conversation transform tasks', () => {
     task: 'shorten_previous_answer',
     response: '',
     language: 'en',
+    languageRequest: 'none',
+    answerLanguage: '',
   });
 });
 

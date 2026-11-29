@@ -23,11 +23,17 @@ export type ContactNeed =
   | 'architecture_call'
   | 'send_message';
 
+// Whether the visitor asked Gaspar to answer in a specific language: for this answer, from now on, or to forget that choice.
+export type LanguageRequest = 'none' | 'once' | 'always' | 'clear';
+
 export interface IQuestionIntentResult {
   intent: QuestionIntent;
   purpose: QuestionPurpose;
   contactNeed: ContactNeed;
   response: string;
   language: string;
+  languageRequest: LanguageRequest;
+  // Language tag the visitor asked for with "once" or "always", or "".
+  answerLanguage: string;
   task?: ConversationTransformTask;
 }
