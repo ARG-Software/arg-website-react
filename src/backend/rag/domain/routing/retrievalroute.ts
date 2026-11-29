@@ -2,6 +2,7 @@ import type { IPageContext } from '../conversation/pagecontext.types.js';
 import type { RagSourceType } from '../sources/ragsource.types.js';
 import type { IRetrievalPlan, RetrievalTopic } from './retrievalplan.types.js';
 import type { IRetrievalRoute } from './retrievalroute.types.js';
+import { TECHNICAL_WRITING_SOURCE_TYPES } from '../claims/technologyclaims.js';
 import { normalizeName } from '../shared/text.js';
 import { isCompanyOrTeamEntity } from '../technologies/technologynames.js';
 
@@ -99,11 +100,12 @@ export function resolveRetrievalRoute(
     return createCommercialRoute(plan.category, planWithResolvedEntity);
   }
 
+  // Explaining a technical topic draws on articles and pattern pages; listing articles stays blog-only.
   if (plan.mode === 'editorial') {
     return {
       kind: 'blog',
       blogKind: 'answer',
-      firstPartySourceTypes: BLOG_SOURCE_TYPES,
+      firstPartySourceTypes: TECHNICAL_WRITING_SOURCE_TYPES,
       entity: plan.entity,
       subject: plan.subject,
     };

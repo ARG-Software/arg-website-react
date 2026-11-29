@@ -170,6 +170,14 @@ test('article-discovery routes non-latest article questions as blog topic discov
 
   assert.equal(route.kind, 'blog');
   assert.equal(route.blogKind, 'topic_discovery');
+  assert.deepEqual(route.firstPartySourceTypes, ['blog_post']);
+});
+
+test('explaining a technical topic searches articles and pattern pages', () => {
+  const route = resolveRetrievalRoute('What is CQRS?', { mode: 'editorial', entity: '', subject: 'CQRS' });
+
+  assert.equal(route.blogKind, 'answer');
+  assert.deepEqual(route.firstPartySourceTypes, ['blog_post', 'pattern']);
 });
 
 test('a follow-up about an article uses editorial route and retrieves blog content', async () => {
