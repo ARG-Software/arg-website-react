@@ -10,6 +10,7 @@ import { createTestConfig } from '../fixtures/config.js';
 import { createChunkFixture as chunk, createSourceFixture as source } from '../fixtures/sources.js';
 import { loadFirstPartySources } from '../../../../../src/backend/rag/infrastructure/ingestion/loaders/loadfirstpartysources.js';
 import { buildInsufficientContextPrompt } from '../../../../../src/backend/rag/application/llm/prompts/insufficientcontext.js';
+import { getAssistantPolicyInstructions } from '../../../../../src/backend/rag/domain/assistant/assistantpolicy.js';
 import type { IRetrievalPlan } from '../../../../../src/backend/rag/domain/routing/retrievalplan.types.js';
 import { resolveRetrievalRoute as resolveDomainRetrievalRoute } from '../../../../../src/backend/rag/domain/routing/retrievalroute.js';
 import {
@@ -1480,89 +1481,29 @@ test('location questions mention public headquarters without exact street addres
   ]);
 });
 
-test('CRM questions use business-system wording instead of unsupported-stack wording', async () => {
+test('business-system questions without evidence are answered from the policy, not as an unsupported stack', async () => {
   const result = await askQuestion({
-    question: 'Does ARG work with CRM integrations?',
+    question: 'Can Strapi be our CRM?',
     config,
     readRepository: createSupabase({}).repository,
-    answerProvider: createAnswerProvider('Does ARG Software work with CRM integrations?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CRM integrations', topic: 'business_system' },
+    answerProvider: createAnswerProvider('Can Strapi be used as a CRM?', {
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Strapi CRM', technology: 'Strapi', topic: 'business_system' },
+      insufficientContextAnswer: 'Strapi is a headless CMS, not a CRM.',
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
   });
 
+  assert.equal(result.answer, 'Strapi is a headless CMS, not a CRM.');
   assert.doesNotMatch(result.answer, /usual or preferred stack/iu);
-  assert.match(result.answer, /integrating an existing CRM|building a custom CRM/iu);
-  assert.match(result.answer, /HubSpot|Salesforce|Pipedrive|Zoho/u);
 });
 
-test('custom CRM questions mention product architecture scope', async () => {
-  const result = await askQuestion({
-    question: 'Can you create a CRM?',
-    config,
-    readRepository: createSupabase({}).repository,
-    answerProvider: createAnswerProvider('Can ARG Software create a CRM?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'custom CRM', topic: 'business_system' },
-    }),
-    embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-    fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-  });
+test('the assistant policy separates CRM, CMS, and ERP work and says Strapi is not a CRM', () => {
+  const policy = getAssistantPolicyInstructions().join(' ');
 
-  assert.doesNotMatch(result.answer, /usual or preferred stack/iu);
-  assert.match(result.answer, /custom CRM/iu);
-  assert.match(result.answer, /data model|permissions|reporting|automations/iu);
-});
-
-test('CMS questions use content-platform wording instead of unsupported-stack wording', async () => {
-  const result = await askQuestion({
-    question: 'Do you support CMS?',
-    config,
-    readRepository: createSupabase({}).repository,
-    answerProvider: createAnswerProvider('Does ARG Software support CMS?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CMS', topic: 'business_system' },
-    }),
-    embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-    fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-  });
-
-  assert.doesNotMatch(result.answer, /usual or preferred stack/iu);
-  assert.match(result.answer, /headless CMS|custom admin|back-office/iu);
-  assert.match(result.answer, /Strapi|Contentful|Sanity|WordPress/u);
-});
-
-test('Strapi CRM questions clarify that Strapi is a CMS, not a CRM', async () => {
-  const result = await askQuestion({
-    question: 'Is Strapi a CRM?',
-    config,
-    readRepository: createSupabase({}).repository,
-    answerProvider: createAnswerProvider('Is Strapi a CRM?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Strapi CRM', topic: 'business_system' },
-    }),
-    embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-    fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-  });
-
-  assert.doesNotMatch(result.answer, /usual or preferred stack/iu);
-  assert.match(result.answer, /Strapi is not a CRM/u);
-  assert.match(result.answer, /headless CMS/u);
-});
-
-test('ERP questions use operations-system wording instead of unsupported-stack wording', async () => {
-  const result = await askQuestion({
-    question: 'Can you build an ERP?',
-    config,
-    readRepository: createSupabase({}).repository,
-    answerProvider: createAnswerProvider('Can ARG Software build an ERP?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'ERP', topic: 'business_system' },
-    }),
-    embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-    fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
-  });
-
-  assert.doesNotMatch(result.answer, /usual or preferred stack/iu);
-  assert.match(result.answer, /existing ERP|custom internal operations software/iu);
-  assert.match(result.answer, /Odoo|SAP|NetSuite|Microsoft Dynamics/u);
+  assert.match(policy, /HubSpot, Salesforce, Pipedrive, or Zoho/u);
+  assert.match(policy, /Strapi is a headless CMS, not a CRM/u);
+  assert.match(policy, /Odoo, SAP, Oracle NetSuite, or Microsoft Dynamics/u);
 });
 
 test('a C# stack question retrieves explicit production-language evidence', async () => {
