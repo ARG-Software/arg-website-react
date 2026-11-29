@@ -36,7 +36,7 @@
       { "value": "6", "suffix": "+", "label": "Countries reached by the platform" },
       { "value": "99.9", "displayValue": "99.9%+", "label": "Platform uptime" }
     ],
-    "stack": "Express, MongoDB, Kafka, Angular, Ionic, Docker, Jest, Node"
+    "stack": "Express, MongoDB, Kafka, Angular, Ionic, Docker, Jest, Node, Microservices"
   },
   {
     "ragIgnore": ["referenceRank", "imgSrc", "imgSrcSet", "thumbnailSrc", "thumbnailSrcSet", "thumbnailSize", "mockupSrc", "mockupSrcSet", "mockupSize", "liveLinkLabel", "trackType"],
@@ -99,7 +99,7 @@
       },
       { "value": "1000", "suffix": "+", "label": "Number of transfers processed in a live showcase, with zero failures" }
     ],
-    "stack": "Mojaloop vNext, Open Payments, Interledger Protocol, Event-Driven Architecture, Domain-Driven Design, Distributed Systems, Payment Switching, Ledger Orchestration, QR Payments, Merchant Payments, Mobile App, Core Banking"
+    "stack": "Mojaloop vNext, Open Payments, Interledger Protocol, Event-Driven Architecture, Domain-Driven Design, Microservices, Distributed Systems, Payment Switching, Ledger Orchestration, QR Payments, Merchant Payments, Mobile App, Core Banking"
   },
   {
     "ragIgnore": ["referenceRank", "imgSrc", "imgSrcSet", "thumbnailSrc", "thumbnailSrcSet", "thumbnailSize", "mockupSrc", "mockupSrcSet", "mockupSize", "liveLinkLabel", "trackType"],
@@ -281,6 +281,6 @@
       { "value": "5", "suffix": "+", "label": "Exchange integrations delivered" },
       { "value": "24", "displayValue": "24/7", "label": "Production monitoring" }
     ],
-    "stack": "MikroORM, Next.js, Kafka, PostgreSQL, Docker, Nx, Webpack, NestJS"
+    "stack": "MikroORM, Next.js, Kafka, PostgreSQL, Docker, Nx, Webpack, NestJS, Microservices"
   }
 ]

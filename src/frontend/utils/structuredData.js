@@ -256,13 +256,16 @@ export function buildVideoSchema(video, { name, description, thumbnail, path }) 
 
 export function buildFAQPageSchema(faqItems) {
   const mainEntity = faqItems
-    .filter(item => item.q && item.schemaAnswer)
+    .filter(item => item.q && item.answer?.length)
     .map(item => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: item.schemaAnswer,
+        // Built from the visible answer so the structured data always matches the page.
+        text: item.answer
+          .map(block => (block.type === 'list' ? `${block.items.join('; ')}.` : block.text))
+          .join(' '),
       },
     }));
 
