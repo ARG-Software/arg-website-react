@@ -1,9 +1,72 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SITE_URL, STATIC_PAGES } from '../constants.js';
 import { escapeHtml } from '../html-utils.js';
 import { toContentDateOnly } from '../../../src/frontend/utils/contentDate.js';
 import { loadPatterns } from '../pages/patterns.js';
+import CONTENT_PATHS from '../../../src/frontend/data/contentPaths.json' with { type: 'json' };
+
+const DATA = 'src/frontend/data';
+const PAGES = 'src/frontend/pages';
+const PROJECT_SOURCES = [`${PAGES}/ProjectDetailPage.jsx`, `${DATA}/projects.json`];
+const SKILL_SOURCES = [
+  `${PAGES}/SkillDetailPage.jsx`,
+  `${DATA}/skills.json`,
+  `${DATA}/skillsPage.json`,
+];
+
+// Files whose content each page shows; its lastmod is the last commit that touched them. Pages left
+// out, such as the changelog that loads its releases at runtime, get no lastmod rather than a wrong one.
+const PAGE_SOURCES = {
+  '/': [
+    `${PAGES}/home`,
+    `${DATA}/homePage.json`,
+    `${DATA}/faq.json`,
+    `${DATA}/partners.json`,
+    CONTENT_PATHS.blog,
+  ],
+  '/partners/': [`${PAGES}/PartnersPage.jsx`, `${DATA}/partners.json`, `${DATA}/partnersPage.json`],
+  '/blog/': [`${PAGES}/blog/BlogPage.jsx`, CONTENT_PATHS.blog],
+  '/skills/': [`${PAGES}/SkillsPage.jsx`, `${DATA}/skills.json`, `${DATA}/skillsPage.json`],
+  '/patterns/': [`${PAGES}/PatternsPage.jsx`, `${DATA}/patternsPage.json`, CONTENT_PATHS.patterns],
+  '/careers/': [`${PAGES}/CareersPage.jsx`, `${DATA}/careersPage.json`, `${DATA}/jobs.json`],
+  '/working-with-us/': [`${PAGES}/WorkingWithUsPage.jsx`, `${DATA}/workingWithUs.json`],
+  '/audit/': [`${PAGES}/AuditPage.jsx`, `${DATA}/auditPage.json`],
+  '/audit/architecture-review/': [`${PAGES}/ArchitectureReviewPage.jsx`, `${DATA}/auditPage.json`],
+  '/about-us/': [`${PAGES}/AboutUsPage.jsx`, `${DATA}/about.json`],
+  '/contact/': [`${PAGES}/ContactPage.jsx`],
+  '/privacy/': [
+    `${PAGES}/PrivacyPage.jsx`,
+    'src/frontend/components/legal',
+    `${DATA}/legalPages.json`,
+  ],
+  '/terms/': [`${PAGES}/TermsPage.jsx`, 'src/frontend/components/legal', `${DATA}/legalPages.json`],
+};
+
+// Git's own warnings stay out of the build log.
+const GIT_OPTIONS = { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] };
+
+// A shallow clone would date every page to the latest commit, which tells Google nothing,
+// so lastmod is left out unless the full history is available.
+function readCommitDates() {
+  try {
+    if (
+      execFileSync('git', ['rev-parse', '--is-shallow-repository'], GIT_OPTIONS).trim() === 'true'
+    ) {
+      console.warn('[seo-prerender] Shallow git clone: sitemap pages get no git-based lastmod.');
+      return () => '';
+    }
+  } catch {
+    console.warn('[seo-prerender] No git repository: sitemap pages get no git-based lastmod.');
+    return () => '';
+  }
+
+  return sources =>
+    sources
+      ? execFileSync('git', ['log', '-1', '--format=%cs', '--', ...sources], GIT_OPTIONS).trim()
+      : '';
+}
 
 // Page videos, listed with the video sitemap extension so Google can discover them.
 function readPageVideos() {
@@ -48,11 +111,13 @@ function renderVideo(video) {
 export function generateSitemap({ distDir, blogPostMetas }) {
   const sitemapUrls = [];
   const pageVideos = readPageVideos();
+  const getCommitDate = readCommitDates();
 
   sitemapUrls.push({
     loc: `${SITE_URL}/`,
     priority: '1.0',
     changefreq: 'weekly',
+    lastmod: getCommitDate(PAGE_SOURCES['/']),
     video: pageVideos['/'],
   });
   for (const page of STATIC_PAGES) {
@@ -60,6 +125,7 @@ export function generateSitemap({ distDir, blogPostMetas }) {
       loc: `${SITE_URL}${page.path}`,
       priority: page.priority,
       changefreq: page.changefreq,
+      lastmod: getCommitDate(PAGE_SOURCES[page.path]),
       video: pageVideos[page.path],
     });
   }
@@ -83,6 +149,7 @@ export function generateSitemap({ distDir, blogPostMetas }) {
           loc: `${SITE_URL}/skills/${skill.slug}/`,
           priority: '0.6',
           changefreq: 'monthly',
+          lastmod: getCommitDate(SKILL_SOURCES),
         });
       }
     }
@@ -107,6 +174,7 @@ export function generateSitemap({ distDir, blogPostMetas }) {
           loc: `${SITE_URL}/projects/${project.slug}/`,
           priority: '0.7',
           changefreq: 'monthly',
+          lastmod: getCommitDate(PROJECT_SOURCES),
         });
       }
     }

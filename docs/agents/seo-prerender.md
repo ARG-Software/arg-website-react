@@ -7,7 +7,7 @@ Read before changing the prerender plugin, sitemap or feeds, or adding prerender
 Custom Vite plugin that runs during `closeBundle`. Generates:
 
 1. **51 prerendered HTML files** — one per route, with correct `<title>`, `og:*`, `twitter:*`
-2. **sitemap.xml** — all URLs with priority and changefreq
+2. **sitemap.xml** — all URLs with priority, changefreq and lastmod. Blog posts and patterns take lastmod from frontmatter; other pages take the last commit date of the files listed for them in `PAGE_SOURCES` in `feeds/sitemap.js` (add a new page there). A shallow clone emits no git-based lastmod
 3. **rss.xml** — RSS 2.0 feed of all 34 blog posts
 4. **atom.xml** — Atom 1.0 feed of all 34 blog posts
 5. **Crawlable nav blocks** — static `<nav>` with all site links for Ahrefs/crawlers
