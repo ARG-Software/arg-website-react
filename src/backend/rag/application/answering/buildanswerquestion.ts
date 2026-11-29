@@ -1,35 +1,36 @@
 import type { IRetrievalItemResult } from '../../domain/routing/retrievalitems.js';
+import type { RagSourceType } from '../../domain/sources/ragsource.types.js';
 import { isCompanyEntity } from '../../domain/technologies/technologynames.js';
+
+// Writing that discusses a technology without showing it in ARG's own stack.
+const ARTICLE_SOURCE_TYPES = new Set<RagSourceType>(['blog_post', 'pattern', 'external_page']);
 
 export function buildAnswerQuestion(
   originalQuestion: string,
   results: IRetrievalItemResult[]
 ): string {
   if (results.length <= 1) {
-    const resolvedQuestion = results[0]?.retrievalQuestion;
+    const result = results[0];
+    const lines = [originalQuestion];
 
-    if (resolvedQuestion && resolvedQuestion !== originalQuestion) {
-      return [
-        originalQuestion,
-        '',
-        `Resolved current-page reference: ${resolvedQuestion}`,
-      ].join('\n');
+    if (result && result.retrievalQuestion !== originalQuestion) {
+      lines.push('', `Resolved current-page reference: ${result.retrievalQuestion}`);
     }
 
-    return originalQuestion;
+    const stackNote = result ? getUnlistedTechnologyNote(result) : '';
+
+    if (stackNote) {
+      lines.push('', `Stack note: ${stackNote}.`);
+    }
+
+    return lines.join('\n');
   }
 
   const parts = results
     .map((result, index) => {
-      let status = result.contexts.length > 0 ? 'context retrieved' : 'no context retrieved';
-      const isCompanyTechnologyPart =
-        result.plan.topic === 'technology' &&
-        Boolean(result.plan.technology) &&
-        (!result.plan.entity.trim() || isCompanyEntity(result.plan.entity));
-      if (result.contexts.length === 0 && isCompanyTechnologyPart) {
-        status = `no context retrieved; ${result.plan.technology} is not part of our usual stack, so say that and that the stack is not a blocker`;
-      }
-      return `${index + 1}. ${result.retrievalQuestion} (${status})`;
+      const status = result.contexts.length > 0 ? 'context retrieved' : 'no context retrieved';
+      const stackNote = getUnlistedTechnologyNote(result);
+      return `${index + 1}. ${result.retrievalQuestion} (${stackNote ? `${status}; ${stackNote}` : status})`;
     })
     .join('\n');
 
@@ -40,4 +41,21 @@ export function buildAnswerQuestion(
     'Subquestions:',
     parts,
   ].join('\n');
+}
+
+// A question about ARG's stack that no project, FAQ, or policy confirms: say it is outside the usual stack.
+function getUnlistedTechnologyNote(result: IRetrievalItemResult): string {
+  const { plan, contexts } = result;
+  const isCompanyTechnology =
+    plan.topic === 'technology' && Boolean(plan.technology) && (!plan.entity.trim() || isCompanyEntity(plan.entity));
+
+  if (!isCompanyTechnology || contexts.some(context => !ARTICLE_SOURCE_TYPES.has(context.sourceType))) {
+    return '';
+  }
+
+  if (contexts.length === 0) {
+    return `${plan.technology} is not part of our usual stack, so say that and that the stack is not a blocker`;
+  }
+
+  return `${plan.technology} appears only in our articles, not in our projects, FAQ, or policy, so say it is not part of our usual stack and that the stack is not a blocker; the articles show our knowledge of it, not delivery experience`;
 }
