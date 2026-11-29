@@ -4,7 +4,7 @@
 
 ## Company
 
-ARG Software is based in Funchal and Porto, Portugal, and works remotely with clients worldwide. Public pages name co-founders José Antunes and Rui Rocha. Delivery is senior-led and uses a trusted collaborator network whose individual names are not listed publicly.
+ARG Software is based in Porto and Funchal, Portugal, and works remotely with clients worldwide. Public pages name co-founders José Antunes and Rui Rocha. Delivery is senior-led and uses a trusted collaborator network whose individual names are not listed publicly.
 
 - Website: https://arg.software/
 - Contact: hello@arg.software

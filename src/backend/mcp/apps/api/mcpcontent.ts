@@ -10,7 +10,7 @@ export const COMPANY_PROFILE = {
   website: 'https://arg.software/',
   summary:
     'ARG Software is an architecture-first software engineering company based in Portugal, Europe. Its senior-led team builds production-ready systems for fintech, SaaS and high-growth technology companies worldwide.',
-  locations: ['Funchal, Portugal', 'Porto, Portugal'],
+  locations: ['Porto, Portugal', 'Funchal, Portugal'],
   operatingModel:
     'Senior-led, architecture-first product engineering with direct engineering ownership and long-term maintainability focus.',
 };

@@ -53,7 +53,7 @@ function renderBlock(block, index, page, contactEmail) {
         <p key={index}>
           ARG Software
           <br />
-          Funchal and Porto, Portugal
+          Porto and Funchal, Portugal
           <br />
           Email: <a href={getMailtoLink(EMAIL_KEYS.INFO)}>{contactEmail}</a>
         </p>

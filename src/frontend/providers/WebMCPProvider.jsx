@@ -73,7 +73,7 @@ async function loadPublicDiscoveryTools() {
         website: 'https://arg.software/',
         summary:
           'ARG Software is an architecture-first software engineering company based in Portugal, Europe. Its senior-led team builds production-ready systems for fintech, SaaS and high-growth technology companies worldwide.',
-        locations: ['Funchal, Portugal', 'Porto, Portugal'],
+        locations: ['Porto, Portugal', 'Funchal, Portugal'],
         services: services.map(service => service.name),
       }),
     },

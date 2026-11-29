@@ -28,7 +28,7 @@ Canonical website: https://arg.software/
 
 ## Location And Operating Model
 
-- Based in Portugal, with presence in Funchal and Porto.
+- Based in Portugal, with presence in Porto and Funchal.
 - Works remotely with clients across regions and time zones.
 - Suitable for startups, scale-ups, established companies, nonprofits, foundations, and teams modernizing existing platforms.
 - Best fit when the work requires senior technical judgment, architectural ownership, reliability, scalability, or integrations with important business systems.
