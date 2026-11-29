@@ -46,7 +46,8 @@ test('Gaspar prompts handle visitor names conversationally', () => {
   const smallTalkPrompt = buildIntentFallbackPrompt(COMPANY_NAME, 'small_talk', 'en');
   const intentPrompt = buildIntentPrompt(COMPANY_NAME);
 
-  assert.match(answerPrompt, /ask for their name/u);
+  assert.match(answerPrompt, /Only when the latest question asks for your name/u);
+  assert.match(answerPrompt, /Otherwise do not introduce yourself/u);
   assert.match(answerPrompt, /address them by that name naturally/u);
   assert.match(answerPrompt, /do not immediately pivot to generic help copy/u);
 
