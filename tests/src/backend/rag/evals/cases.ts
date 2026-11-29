@@ -523,7 +523,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
         /Does ARG Software work with banks\? \(context retrieved\)/u,
       ],
       embeddingBatches: [
-        ['Can ARG Software build payment systems?', 'Does ARG Software do QA?', 'Does ARG Software work with banks?'],
+        // Practice and industry items search by subject; the broad "payment systems" item keeps the question.
+        ['Can ARG Software build payment systems?', 'QA', 'banks'],
       ],
     },
   },

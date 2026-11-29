@@ -1,6 +1,13 @@
 import type { EmbeddingIndex } from '../../domain/sources/ragsource.types.js';
 import type { IRoutedRetrievalItem } from '../../domain/routing/retrievalitems.js';
+import type { RetrievalTopic } from '../../domain/routing/retrievalplan.types.js';
+import type { RetrievalRouteKind } from '../../domain/routing/retrievalroute.js';
+import { isCompanyOrTeamEntity } from '../../domain/technologies/technologynames.js';
 import { SemanticEmbeddingResolver } from '../retrieval/embeddingresolver.js';
+
+// Strategies that search with the whole question; every other route searches with its subject.
+const QUESTION_SEARCH_ROUTE_KINDS = new Set<RetrievalRouteKind>(['blog', 'audit_offerings', 'open_source']);
+const SUBJECT_SEARCH_TOPICS = new Set<RetrievalTopic>(['architecture', 'engineering_practice', 'industry']);
 
 export class SemanticRetrievalEmbeddingPlanner {
   constructor(private readonly embeddingResolver: SemanticEmbeddingResolver) {}
@@ -17,7 +24,7 @@ export class SemanticRetrievalEmbeddingPlanner {
     }
 
     const { embeddings, index: embeddingIndex } = await this.embeddingResolver.createEmbeddings(
-      semanticItems.map(({ item }) => item.retrievalQuestion)
+      semanticItems.map(({ item }) => (isCompanySubjectSearch(item) ? item.route.subject : item.retrievalQuestion))
     );
 
     return new Map(
@@ -27,6 +34,19 @@ export class SemanticRetrievalEmbeddingPlanner {
       })
     );
   }
+}
+
+// A company-level question about an architecture, practice, or industry searches by that subject
+// alone: "ARG Software" in the reworded question would otherwise pull generic company pages over
+// the projects that show it. Broad subjects such as "location" or "services offered" match better
+// as whole questions, and a named person or project keeps the question that carries the name.
+function isCompanySubjectSearch({ plan, route }: IRoutedRetrievalItem): boolean {
+  return (
+    !QUESTION_SEARCH_ROUTE_KINDS.has(route.kind) &&
+    SUBJECT_SEARCH_TOPICS.has(plan.topic) &&
+    Boolean(route.subject) &&
+    (!route.entity || isCompanyOrTeamEntity(route.entity))
+  );
 }
 
 function requiresSemanticEmbedding(item: IRoutedRetrievalItem): boolean {
