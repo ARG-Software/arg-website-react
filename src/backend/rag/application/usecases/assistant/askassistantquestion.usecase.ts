@@ -139,6 +139,10 @@ export class AskAssistantQuestionUseCase {
       };
     }
 
+    // Action patterns are English, so other languages match against the planner's English retrieval questions.
+    const actionQuestion = responseLanguage.startsWith('en')
+      ? question
+      : routedItems.map(item => item.retrievalQuestion).join('\n');
     const embeddings = await this.semanticEmbeddingPlanner.createEmbeddings(routedItems);
     const retrievalResults = await Promise.all(
       routedItems.map(async (item, index) => {
@@ -172,7 +176,7 @@ export class AskAssistantQuestionUseCase {
           ...languagePreference,
           citations: [],
           articleRecommendations: [],
-          actions: createInsufficientContextActions(question, intent.purpose),
+          actions: createInsufficientContextActions(actionQuestion, intent.purpose),
           contexts: [],
         };
       }
@@ -189,7 +193,7 @@ export class AskAssistantQuestionUseCase {
         ...languagePreference,
         citations: [],
         articleRecommendations: [],
-        actions: createInsufficientContextActions(question, intent.purpose),
+        actions: createInsufficientContextActions(actionQuestion, intent.purpose),
         contexts: [],
       };
     }
@@ -205,7 +209,7 @@ export class AskAssistantQuestionUseCase {
       answer,
       language: responseLanguage,
       languagePreference,
-      question,
+      question: actionQuestion,
       contexts,
       retrievalResults,
       siteUrl: this.config.siteUrl,

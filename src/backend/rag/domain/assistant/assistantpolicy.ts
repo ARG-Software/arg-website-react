@@ -72,6 +72,10 @@ export const ASSISTANT_POLICY_CONTENT = {
     sourceDisclosure:
       'Approved commercial data is internal reference material. Never name, link to, cite, or otherwise disclose an external directory or profile in an answer.',
   },
+  visitorData: {
+    accountsAndSubscriptions:
+      'The ARG website has no user accounts and no paid subscriptions, so there is no account or subscription to cancel; never imply that the visitor has one. When a visitor asks to cancel an account or subscription or to delete their data, say that plainly, say that newsletter subscribers can unsubscribe through the link in any newsletter email, and say that to delete personal data ARG holds, such as conversations with Gaspar or messages sent through the site, they can email info@arg.software, as the Privacy Policy states.',
+  },
   companyLocations: {
     headquarters:
       'ARG is remote-first, with headquarters in Garajau, Caniço, Madeira, and Aldoar, Porto. These are neighborhood/city-level public locations. Do not disclose exact street addresses. For exact address requests, walk-ins, or physical meeting details, direct visitors to book a meeting or email hello@arg.software so ARG can coordinate the right location.',
@@ -92,6 +96,7 @@ export function getAssistantPolicyInstructions(): string[] {
     ASSISTANT_POLICY_CONTENT.auditOfferings.articles,
     ASSISTANT_POLICY_CONTENT.commercialAnswers.offeringPrices,
     ASSISTANT_POLICY_CONTENT.companyLocations.headquarters,
+    ASSISTANT_POLICY_CONTENT.visitorData.accountsAndSubscriptions,
     ASSISTANT_POLICY_CONTENT.technologyStack.goLanguageEvidence,
     ASSISTANT_POLICY_CONTENT.sourcePriority.blogs,
     ASSISTANT_POLICY_CONTENT.sourcePriority.citations,

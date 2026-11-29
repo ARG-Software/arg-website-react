@@ -425,6 +425,29 @@ test('a hybrid mode client-hiring question retrieves FAQ evidence and project ac
   assert.ok(supabase.calls.matchChunks.some(call => call.sourceTypes?.includes('faq')));
 });
 
+test('a Spanish client-hiring question gets project actions from the English retrieval question', async () => {
+  const faq = source('faq-id', 'Frequently Asked Questions', null, 'faq', 'faq');
+  const supabase = createSupabase({
+    sources: [faq],
+    rpcRows: [matchRow('faq', 'faq', 'Frequently Asked Questions', 'Projects start with a conversation about the problem.')],
+  });
+  const embeddingProvider = createEmbeddingProvider(() => [[0.1, 0.2]]);
+
+  const result = await askQuestion({
+    question: '¿Cómo puedo trabajar con ARG?',
+    config,
+    readRepository: supabase.repository,
+    answerProvider: createAnswerProvider('How can I work with ARG?', {
+      language: 'es',
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'working with ARG' },
+    }),
+    embeddingProvider,
+    fallbackEmbeddingProvider: embeddingProvider,
+  });
+
+  assert.deepEqual(result.actions, [{ type: 'gaspar_message' }]);
+});
+
 test('external link questions retrieve the site-links source without embeddings', async () => {
   const siteLinks = source('site-links-id', 'ARG Links and Contact Options', null, 'homepage', 'site-links');
   const supabase = createSupabase({
