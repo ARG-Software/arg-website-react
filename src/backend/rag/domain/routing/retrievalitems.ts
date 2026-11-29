@@ -2,6 +2,7 @@ import type { IPageContext } from '../conversation/pagecontext.types.js';
 import type { IRetrievedContext } from '../sources/retrievedcontext.types.js';
 import type { IRetrievalPlan, IRetrievalQuestionPlan } from './retrievalplan.types.js';
 import type { IRetrievalRoute } from './retrievalroute.types.js';
+import { isCompanyOrTeamEntity } from '../technologies/technologynames.js';
 import { resolveRetrievalRoute } from './retrievalroute.js';
 
 interface IContextualRetrievalItem extends IRetrievalQuestionPlan {
@@ -94,13 +95,9 @@ function applyProjectPageContext(
 ): IContextualRetrievalItem {
   return {
     ...item,
-    entity: isCompanyEntityName(item.entity) ? projectName : item.entity || projectName,
+    entity: !item.entity || isCompanyOrTeamEntity(item.entity) ? projectName : item.entity,
     query: `${projectName} ${item.subject || item.query || originalQuestion}`.trim(),
   };
-}
-
-function isCompanyEntityName(value: string): boolean {
-  return !value || /\b(?:arg|arg software|company|team|studio|you|your)\b/i.test(value.trim());
 }
 
 function getPageContextLabel(pageContext: IPageContext): string {

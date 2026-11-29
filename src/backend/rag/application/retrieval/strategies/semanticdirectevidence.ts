@@ -9,9 +9,9 @@ import {
   TRUSTED_EXTERNAL_SOURCE_TYPES,
 } from '../../../domain/routing/retrievalroute.js';
 import { normalizeName } from '../../../domain/shared/text.js';
+import { isCompanyOrTeamEntity } from '../../../domain/technologies/technologynames.js';
 import {
   filterIndividualContextsForCompanyLevelQuestion,
-  isCompanyOrTeamEntity,
   isTechnicalCapabilityRoute,
 } from '../../../domain/claims/evidencepolicy.js';
 import { mergePrioritizedContexts } from '../../../domain/sources/contextmerge.js';

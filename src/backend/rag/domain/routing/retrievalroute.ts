@@ -3,6 +3,7 @@ import type { RagSourceType } from '../sources/ragsource.types.js';
 import type { IRetrievalPlan, RetrievalTopic } from './retrievalplan.types.js';
 import type { IRetrievalRoute } from './retrievalroute.types.js';
 import { normalizeName } from '../shared/text.js';
+import { isCompanyOrTeamEntity } from '../technologies/technologynames.js';
 
 export type { IRetrievalRoute, RetrievalRouteKind } from './retrievalroute.types.js';
 
@@ -195,10 +196,6 @@ function createLegalPolicyRoute(category: 'privacy' | 'terms'): IRetrievalRoute 
   };
 }
 
-function isCompanyEntityName(value: string): boolean {
-  return /\b(?:arg|arg software|company|team|studio|you|your)\b/i.test(value.trim());
-}
-
 function isSkillsPage(pageContext: IPageContext | null): boolean {
   const pathname = pageContext?.pathname?.replace(/\/+$/, '') || '';
   return (
@@ -222,7 +219,7 @@ function resolveProjectEntity(
   entity: string,
   knownProjectNames: string[]
 ): string {
-  if (entity && !isCompanyEntityName(entity)) {
+  if (entity && !isCompanyOrTeamEntity(entity)) {
     return entity;
   }
 
