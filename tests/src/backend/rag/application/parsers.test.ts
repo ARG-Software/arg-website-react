@@ -16,6 +16,7 @@ test('intent parser accepts conversation transform tasks', () => {
   assert.deepEqual(result, {
     intent: 'conversation_transform',
     purpose: 'general',
+    contactNeed: 'none',
     task: 'shorten_previous_answer',
     response: '',
     language: 'en',
@@ -34,6 +35,15 @@ test('intent parser accepts canonical purpose independent of visitor language', 
 
   assert.equal(result.purpose, 'capability_evaluation');
   assert.equal(result.language, 'zh-CN');
+});
+
+test('intent parser accepts known contact needs and defaults the rest to none', () => {
+  const parse = (contactNeed: unknown) =>
+    parseIntentResponse(JSON.stringify({ intent: 'rag_question', contactNeed, response: '', language: 'es' })).contactNeed;
+
+  assert.equal(parse('careers'), 'careers');
+  assert.equal(parse('book_everything'), 'none');
+  assert.equal(parse(undefined), 'none');
 });
 
 test('intent parser defaults malformed transform tasks to simplification', () => {

@@ -14,9 +14,19 @@ export type QuestionPurpose =
   | 'explicit_contact_request'
   | 'declined_offer';
 
+// The contact buttons a message calls for. The intent classifier chooses it, so it works in any language.
+export type ContactNeed =
+  | 'none'
+  | 'project'
+  | 'contact_options'
+  | 'careers'
+  | 'architecture_call'
+  | 'send_message';
+
 export interface IQuestionIntentResult {
   intent: QuestionIntent;
   purpose: QuestionPurpose;
+  contactNeed: ContactNeed;
   response: string;
   language: string;
   task?: ConversationTransformTask;

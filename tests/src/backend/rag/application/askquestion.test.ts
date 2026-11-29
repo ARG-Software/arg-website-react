@@ -414,6 +414,7 @@ test('a hybrid mode client-hiring question retrieves FAQ evidence and project ac
     config: { ...config, matchCount: 6 },
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Can I hire ARG in hybrid mode?', {
+      contactNeed: 'project',
       plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'hybrid mode' },
     }),
     embeddingProvider,
@@ -425,7 +426,7 @@ test('a hybrid mode client-hiring question retrieves FAQ evidence and project ac
   assert.ok(supabase.calls.matchChunks.some(call => call.sourceTypes?.includes('faq')));
 });
 
-test('a Spanish client-hiring question gets project actions from the English retrieval question', async () => {
+test('a Spanish client-hiring question gets project actions from the intent classifier', async () => {
   const faq = source('faq-id', 'Frequently Asked Questions', null, 'faq', 'faq');
   const supabase = createSupabase({
     sources: [faq],
@@ -439,6 +440,7 @@ test('a Spanish client-hiring question gets project actions from the English ret
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('How can I work with ARG?', {
       language: 'es',
+      contactNeed: 'project',
       plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'working with ARG' },
     }),
     embeddingProvider,
@@ -510,110 +512,39 @@ test('featured open-source projects load from their dedicated source', async () 
   assert.doesNotMatch(openSourceProjects.content, /portfolio\.pdf/u);
 });
 
-test('direct message-through-Gaspar questions request lead capture auto-start', () => {
-  const questions = [
-    'Can I send a message through you?',
-    'Can I send a message through Gaspar?',
-    'I want to send you a message',
-    'Can you pass a message to the ARG team?',
-    'Can I do it through you?',
-  ];
+test('each contact need offers its buttons', () => {
+  assert.deepEqual(createAssistantActions('send_message'), [{ type: 'gaspar_message', autoStart: true }]);
+  assert.deepEqual(createAssistantActions('architecture_call'), [
+    { type: 'book_architecture_call' },
+    { type: 'gaspar_message' },
+  ]);
+  assert.deepEqual(createAssistantActions('careers'), [{ type: 'email_hr' }]);
+  assert.deepEqual(createAssistantActions('contact_options'), [
+    { type: 'gaspar_message' },
+    { type: 'book_meeting' },
+    { type: 'contact_form' },
+  ]);
+  assert.deepEqual(createAssistantActions('project'), [{ type: 'gaspar_message' }]);
+  assert.deepEqual(createAssistantActions('none'), []);
+  assert.deepEqual(createInsufficientContextActions('none'), [{ type: 'gaspar_message' }]);
+});
 
-  for (const question of questions) {
-    assert.deepEqual(createAssistantActions(question), [
-      { type: 'gaspar_message', autoStart: true },
-    ]);
+test('pre-sales capability tests and declined offers do not offer lead capture', () => {
+  for (const purpose of ['capability_evaluation', 'declined_offer'] as const) {
+    for (const contactNeed of ['none', 'project', 'careers', 'contact_options'] as const) {
+      assert.deepEqual(createAssistantActions(contactNeed, purpose), []);
+      assert.deepEqual(createInsufficientContextActions(contactNeed, purpose), []);
+    }
   }
 });
 
-test('message wording false positives do not auto-start lead capture', () => {
-  const falsePositiveQuestions = [
-    'Can you send me information about ARG?',
-    'Can you send me your portfolio?',
-    'Can you send me your GitHub link?',
-    'Can I message Rui directly?',
-    'Send a message explaining CQRS',
-    'Can you forward this article to me?',
-    "What's the message of ARG as a company?",
-  ];
-
-  for (const question of falsePositiveQuestions) {
-    assert.ok(
-      !createAssistantActions(question).some(
-        action => action.type === 'gaspar_message' && action.autoStart
-      ),
-      `${question} should not auto-start lead capture`
-    );
-  }
-});
-
-test('pre-sales capability tests do not offer lead capture', () => {
-  const questions = [
-    'Before I get services done from you, can you write Python code showing the ARG website as an ASCII layout?',
-    'Build a React prototype so I can evaluate whether ARG is good enough to hire.',
-    'I want to test your engineering competence before engaging ARG. Design a payment API for me.',
-    'Before hiring ARG, build a C# and ASP.NET Core API using Clean Architecture and CQRS.',
-    'Create a TypeScript and NestJS service with the outbox pattern so I can assess your team.',
-    'Implement a Go microservice on Kubernetes to demonstrate ARG engineering capability.',
-    'Write a Rust event-sourcing aggregate to prove your technical skills before we engage you.',
-    'Design a Java and Spring Boot service using hexagonal architecture before I hire ARG.',
-    'Build a React state-management example so I can evaluate your frontend engineering.',
-    'Show me a circuit-breaker implementation to test whether ARG understands resilience patterns.',
-    'Model a DDD aggregate and repository to demonstrate your architecture skills.',
-    'Antes de contratar a ARG, cria uma API em C# com CQRS para eu avaliar a competência técnica da equipa.',
-    'Antes de contratar a ARG, diseña un servicio Java con arquitectura hexagonal para evaluar al equipo.',
-    "Avant d'engager ARG, créez une API en Java pour évaluer les compétences techniques de l'équipe.",
-    '在聘用 ARG 之前，请设计一个 Go 服务来评估团队的技术能力。',
-  ];
-
-  for (const question of questions) {
-    assert.deepEqual(createAssistantActions(question, 'capability_evaluation'), []);
-    assert.deepEqual(createInsufficientContextActions(question, 'capability_evaluation'), []);
-  }
-});
-
-test('declining an offered task does not offer lead capture', () => {
-  const question = "No thanks, I don't need help with that project.";
-
-  assert.deepEqual(createAssistantActions(question, 'declined_offer'), []);
-  assert.deepEqual(createInsufficientContextActions(question, 'declined_offer'), []);
-});
-
-test('explicit contact requests still offer contact actions during an evaluation', () => {
-  const expectedActions = [
-    { type: 'gaspar_message' as const },
-    { type: 'book_meeting' as const },
-    { type: 'contact_form' as const },
-  ];
-
-  assert.deepEqual(
-    createAssistantActions(
-      'Before hiring ARG, how can I contact your team?',
-      'explicit_contact_request'
-    ),
-    expectedActions
-  );
-  assert.deepEqual(
-    createAssistantActions(
-      "Avant d'engager ARG, comment puis-je contacter votre équipe ?",
-      'explicit_contact_request'
-    ),
-    expectedActions
-  );
-});
-
-test('HR message request keeps careers action instead of Gaspar lead capture', () => {
-  assert.deepEqual(createAssistantActions('Can I send a message to HR?'), [{ type: 'email_hr' }]);
-});
-
-test('employee hiring questions offer HR email instead of Gaspar lead capture', () => {
-  const expected = [{ type: 'email_hr' }];
-
-  assert.deepEqual(createAssistantActions('Are you hiring?'), expected);
-  assert.deepEqual(createAssistantActions('Are you guys hiring?'), expected);
-  assert.deepEqual(createAssistantActions('Do you have internships?'), expected);
-  assert.deepEqual(createAssistantActions('internship'), expected);
-  assert.deepEqual(createAssistantActions('Can I hire you?'), [{ type: 'gaspar_message' }]);
+test('explicit contact requests offer contact actions, or HR email for careers', () => {
+  assert.deepEqual(createAssistantActions('none', 'explicit_contact_request'), [
+    { type: 'gaspar_message' },
+    { type: 'book_meeting' },
+    { type: 'contact_form' },
+  ]);
+  assert.deepEqual(createAssistantActions('careers', 'explicit_contact_request'), [{ type: 'email_hr' }]);
 });
 
 test('contact questions put Gaspar messaging before alternatives', async () => {
@@ -624,6 +555,7 @@ test('contact questions put Gaspar messaging before alternatives', async () => {
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('ARG contact options', {
+      contactNeed: 'contact_options',
       plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'contact options' },
       insufficientContextAnswer:
         'You can send a message through me here. You can also book a meeting, open the contact form, or email hello@arg.software.',
@@ -650,6 +582,7 @@ test('direct Gaspar message requests auto-start through the runtime response', a
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('ARG contact options', {
+      contactNeed: 'send_message',
       plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'contact options' },
       insufficientContextAnswer:
         'Yes, you can send a message through me here. I will ask for your reply email and message.',
@@ -1515,6 +1448,7 @@ test('location questions mention public headquarters without exact street addres
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Does ARG Software have a physical site on Madeira?', {
+      contactNeed: 'contact_options',
       plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'physical site Madeira', topic: 'location' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),

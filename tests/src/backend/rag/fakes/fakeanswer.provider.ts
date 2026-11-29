@@ -4,6 +4,7 @@ import type {
   ConversationTransformTask,
 } from '../../../../../src/backend/rag/domain/conversation/conversationtransform.types.js';
 import type {
+  ContactNeed,
   QuestionIntent,
   QuestionPurpose,
 } from '../../../../../src/backend/rag/domain/conversation/questionintent.types.js';
@@ -14,6 +15,7 @@ import type {
 export interface IFakeAnswerProviderBehavior {
   intent?: QuestionIntent;
   purpose?: QuestionPurpose;
+  contactNeed?: ContactNeed;
   intentResponse?: string;
   language?: string;
   plan?: Partial<IRetrievalPlan>;
@@ -44,6 +46,7 @@ export function createFakeAnswerProvider(
   const {
     intent = 'rag_question',
     purpose = 'general',
+    contactNeed = 'none',
     intentResponse = '',
     language = 'en',
     plan,
@@ -80,6 +83,7 @@ export function createFakeAnswerProvider(
       return {
         intent,
         purpose,
+        contactNeed,
         response: intentResponse,
         language,
         ...(transformTask ? { task: transformTask } : {}),

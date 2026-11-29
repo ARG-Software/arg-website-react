@@ -172,11 +172,11 @@ test('the summary of the best matching audit source leads so it is the one cited
 });
 
 test('architecture call questions offer the architecture call action', () => {
-  assert.deepEqual(createAssistantActions('How do I book an architecture call?'), [
+  assert.deepEqual(createAssistantActions('architecture_call'), [
     { type: 'book_architecture_call' },
     { type: 'gaspar_message' },
   ]);
-  assert.deepEqual(createAssistantActions('Can I book a meeting?', 'explicit_contact_request')[1], {
+  assert.deepEqual(createAssistantActions('none', 'explicit_contact_request')[1], {
     type: 'book_meeting',
   });
 });
