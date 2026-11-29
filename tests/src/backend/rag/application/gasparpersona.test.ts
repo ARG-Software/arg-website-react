@@ -129,5 +129,5 @@ test('retrieval planner treats direct AI and robot questions as Gaspar profile q
 
   assert.match(prompt, /For Gaspar identity or profile questions/u);
   assert.match(prompt, /whether you are an AI, robot, chatbot, language model, or real/u);
-  assert.match(prompt, /use entity "Gaspar" and subject "assistant profile"/u);
+  assert.match(prompt, /use entity "Gaspar", category "gaspar_profile", and subject "assistant profile"/u);
 });

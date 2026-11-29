@@ -9,6 +9,26 @@ export type RetrievalTopic =
   | 'location'
   | 'other';
 
+// What kind of question the item is. The retrieval planner chooses it, so routing works in any language.
+export type RetrievalCategory =
+  | 'general'
+  | 'audit_offerings'
+  | 'privacy'
+  | 'terms'
+  | 'gaspar_profile'
+  | 'latest_articles'
+  | 'open_source'
+  | 'external_link'
+  | 'project_budget'
+  | 'project_duration'
+  | 'engagement_duration'
+  | 'timeline_estimate'
+  | 'general_pricing'
+  | 'careers'
+  | 'agent_skills'
+  | 'unclear_skills'
+  | 'unresolved_person';
+
 export interface IRetrievalQuestionPlan {
   query: string;
   mode: RetrievalMode;
@@ -17,6 +37,7 @@ export interface IRetrievalQuestionPlan {
   // Canonical name of the one technology the item asks about (e.g. "Angular", ".NET"), or "".
   technology: string;
   topic: RetrievalTopic;
+  category: RetrievalCategory;
 }
 
 export interface IRetrievalPlan extends IRetrievalQuestionPlan {

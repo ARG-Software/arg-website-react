@@ -21,11 +21,6 @@ export interface IRetrievalItemResult extends IRoutedRetrievalItem {
 
 const CONTEXTUAL_REFERENCE_PATTERN =
   /\b(?:this|current|that)\s+(?:page|project|case|case study|section|article|post|work)\b|\b(?:here|shown here|on this page)\b/i;
-const PROJECT_DURATION_PATTERN =
-  /\b(?:how much time|how long|time|duration|timeline|took|take|months?|years?|delivery time)\b/i;
-const PROJECT_BUDGET_PATTERN = /\b(?:budget|cost|price|pricing)\b/i;
-const SERVICE_ENQUIRY_PATTERN =
-  /\b(?:assess|build|create|deliver|develop|estimate|fix|help|make|modernize|quote|scope|want|need)\b.{0,80}\b(?:app|application|mvp|platform|product|project|site|software|system|web(?:site)?|web app)\b|\b(?:app|application|mvp|platform|product|project|site|software|system|web(?:site)?|web app)\b.{0,80}\b(?:assess|build|create|deliver|develop|estimate|fix|help|make|modernize|quote|scope)\b/i;
 
 export function createRoutedRetrievalItems(
   plan: IRetrievalPlan & { questions?: IRetrievalQuestionPlan[] },
@@ -61,7 +56,7 @@ function createRetrievalItems(
     .map(item => ({
       ...item,
       query: item.query || question,
-      mode: isTechnologyQuestion(item) || isServiceEnquiry(item) ? 'direct_evidence' : item.mode,
+      mode: isTechnologyQuestion(item) ? 'direct_evidence' : item.mode,
     }))
     .map(item => applyPageContext(item, question, pageContext))
     .filter(item => item.query || item.subject || item.entity)
@@ -99,18 +94,10 @@ function applyProjectPageContext(
   originalQuestion: string,
   projectName: string
 ): IContextualRetrievalItem {
-  const text = `${originalQuestion} ${item.query} ${item.subject}`;
-  const subject = PROJECT_BUDGET_PATTERN.test(text)
-    ? 'project budget'
-    : PROJECT_DURATION_PATTERN.test(text)
-      ? 'project duration'
-      : item.subject;
-
   return {
     ...item,
     entity: isCompanyEntityName(item.entity) ? projectName : item.entity || projectName,
-    subject,
-    query: `${projectName} ${subject || item.query || originalQuestion}`.trim(),
+    query: `${projectName} ${item.subject || item.query || originalQuestion}`.trim(),
   };
 }
 
@@ -120,10 +107,6 @@ function isContextualReference(value: string): boolean {
 
 function isCompanyEntityName(value: string): boolean {
   return !value || /\b(?:arg|arg software|company|team|studio|you|your)\b/i.test(value.trim());
-}
-
-function isServiceEnquiry(item: IRetrievalQuestionPlan): boolean {
-  return SERVICE_ENQUIRY_PATTERN.test(`${item.query} ${item.subject}`);
 }
 
 function getPageContextLabel(pageContext: IPageContext): string {

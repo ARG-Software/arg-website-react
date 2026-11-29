@@ -42,10 +42,15 @@ function retrieveRelevantChunks(input: TestAskQuestionInput) {
 
 function resolveRetrievalRoute(
   retrievalQuestion: string,
-  plan: Pick<IRetrievalPlan, 'mode' | 'entity' | 'subject'>,
+  plan: Pick<IRetrievalPlan, 'mode' | 'entity' | 'subject'> & { category?: IRetrievalPlan['category'] },
   pageContext?: Parameters<typeof resolveDomainRetrievalRoute>[3]
 ) {
-  return resolveDomainRetrievalRoute(retrievalQuestion, plan, getKnownProjectNames(), pageContext);
+  return resolveDomainRetrievalRoute(
+    retrievalQuestion,
+    { technology: '', topic: 'other', category: 'general', ...plan },
+    getKnownProjectNames(),
+    pageContext
+  );
 }
 
 
@@ -128,7 +133,7 @@ test('latest articles retrieve the newest three dated blog posts without embeddi
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Latest blog posts', {
-      plan: { mode: 'article_discovery', entity: '', subject: 'articles' },
+      plan: { mode: 'article_discovery', entity: '', subject: 'articles', category: 'latest_articles' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -148,6 +153,7 @@ test('an article-discovery plan uses the blog latest route', () => {
     mode: 'article_discovery',
     entity: '',
     subject: 'blog posts',
+    category: 'latest_articles',
   });
 
   assert.equal(route.kind, 'blog');
@@ -216,18 +222,22 @@ test('commercial route precedence separates pricing, MVP timelines, project dura
   const pricingRoute = resolveRetrievalRoute('How much does a project cost?', {
     ...plan,
     subject: 'project pricing',
+    category: 'general_pricing',
   });
   const mvpRoute = resolveRetrievalRoute('How long does it take to build an MVP?', {
     ...plan,
     subject: 'MVP delivery estimate',
+    category: 'timeline_estimate',
   });
   const projectDurationRoute = resolveRetrievalRoute('How long did Vector take?', {
     ...plan,
     subject: 'project duration',
+    category: 'project_duration',
   });
   const engagementRoute = resolveRetrievalRoute('How long did ARG work with Vector?', {
     ...plan,
     subject: 'engagement duration',
+    category: 'engagement_duration',
   });
 
   assert.equal(pricingRoute.kind, 'commercial_delivery');
@@ -247,10 +257,12 @@ test('link-action routing retrieves links but does not hijack pricing requests',
   const githubRoute = resolveRetrievalRoute('Can you send me your GitHub link?', {
     ...plan,
     subject: 'GitHub link',
+    category: 'external_link',
   });
   const pricingRoute = resolveRetrievalRoute('Can you send me a pricing quote?', {
     ...plan,
     subject: 'pricing quote',
+    category: 'general_pricing',
   });
 
   assert.equal(githubRoute.kind, 'link_action');
@@ -280,8 +292,8 @@ test('legal pages load from shared legal JSON as separate RAG sources', async ()
 
 test('legal policy routing sends privacy and terms questions to legal sources', () => {
   const plan = { mode: 'direct_evidence' as const, entity: 'ARG Software', subject: '' };
-  const privacyRoute = resolveRetrievalRoute('Guardas o histórico das conversas?', plan);
-  const termsRoute = resolveRetrievalRoute('What are your terms of service?', plan);
+  const privacyRoute = resolveRetrievalRoute('Guardas o histórico das conversas?', { ...plan, category: 'privacy' });
+  const termsRoute = resolveRetrievalRoute('What are your terms of service?', { ...plan, category: 'terms' });
 
   assert.equal(privacyRoute.kind, 'company_services');
   assert.deepEqual(privacyRoute.sourceKeys, ['privacy-policy']);
@@ -465,7 +477,7 @@ test('external link questions retrieve the site-links source without embeddings'
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('GitHub link', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'GitHub link' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'GitHub link', category: 'external_link' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -669,7 +681,7 @@ test('website build service enquiries retrieve ARG service evidence rather than 
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Can ARG Software help build a website?', {
       language: 'pt-PT',
-      plan: { mode: 'editorial', entity: 'ARG Software', subject: 'website development' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'website development' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -700,7 +712,7 @@ test('general pricing questions retrieve FAQ pricing context without policy fact
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Pricing answer', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project pricing' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project pricing', category: 'general_pricing' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -751,7 +763,7 @@ test('general MVP timeline questions retrieve FAQ timeline context', async () =>
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Timeline answer', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'MVP delivery estimate' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'MVP delivery estimate', category: 'timeline_estimate' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -795,7 +807,7 @@ test('named project budgets and durations retrieve approved commercial facts onl
       config,
       readRepository: supabase.repository,
       answerProvider: createAnswerProvider(`${fact.projectName} budget`, {
-        plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project budget' },
+        plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project budget', category: 'project_budget' },
       }),
       embeddingProvider,
       fallbackEmbeddingProvider: embeddingProvider,
@@ -805,7 +817,7 @@ test('named project budgets and durations retrieve approved commercial facts onl
       config,
       readRepository: supabase.repository,
       answerProvider: createAnswerProvider(`${fact.projectName} duration`, {
-        plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration' },
+        plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration', category: 'project_duration' },
       }),
       embeddingProvider,
       fallbackEmbeddingProvider: embeddingProvider,
@@ -853,7 +865,7 @@ test('project duration questions do not fall back to engagement timeline when co
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Royalty Flush duration', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration', category: 'project_duration' },
       insufficientContextAnswer: 'No approved project duration is available.',
     }),
     embeddingProvider,
@@ -880,7 +892,7 @@ test('engagement duration questions retrieve official project engagement context
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Vector engagement', {
-      plan: { mode: 'direct_evidence', entity: 'Vector', subject: 'engagement duration' },
+      plan: { mode: 'direct_evidence', entity: 'Vector', subject: 'engagement duration', category: 'engagement_duration' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -914,7 +926,7 @@ test('project page context resolves this-project duration questions', async () =
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('How much time did it took to do this project?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration', category: 'project_duration' },
       onGenerateAnswer(question) {
         answerQuestion = question;
       },
@@ -992,7 +1004,7 @@ test('project page context does not hijack general timeline questions', async ()
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('MVP delivery estimate', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'MVP delivery estimate' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'MVP delivery estimate', category: 'timeline_estimate' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -1183,7 +1195,7 @@ test('hiring questions retrieve the careers sources instead of keyword matches e
       config,
       readRepository: supabase.repository,
       answerProvider: createAnswerProvider(question, {
-        plan: { mode: 'direct_evidence', entity: 'ARG', subject: 'careers' },
+        plan: { mode: 'direct_evidence', entity: 'ARG', subject: 'careers', category: 'careers' },
       }),
       embeddingProvider,
       fallbackEmbeddingProvider: embeddingProvider,
@@ -1249,7 +1261,7 @@ test('open-source questions search only current first-party web sources', async 
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Open source answer', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'open source projects' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'open source projects', category: 'open_source' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -2499,7 +2511,7 @@ test('Gaspar profile questions retrieve the assistant profile source without emb
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Does Gaspar like working at ARG?', {
-      plan: { mode: 'direct_evidence', entity: 'Gaspar', subject: 'assistant profile' },
+      plan: { mode: 'direct_evidence', entity: 'Gaspar', subject: 'assistant profile', category: 'gaspar_profile' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -2576,7 +2588,7 @@ test('direct AI identity questions retrieve Gaspar profile source without embedd
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Is Gaspar an AI assistant?', {
-      plan: { mode: 'direct_evidence', entity: 'Gaspar', subject: 'assistant profile' },
+      plan: { mode: 'direct_evidence', entity: 'Gaspar', subject: 'assistant profile', category: 'gaspar_profile' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -2587,28 +2599,17 @@ test('direct AI identity questions retrieve Gaspar profile source without embedd
   assert.deepEqual(supabase.calls.matchChunks, []);
 });
 
-test('human language questions route to Gaspar profile instead of technology support', () => {
-  const questions = [
-    'Falas russo?',
-    'Que idiomas falas?',
-    'Do you speak Russian?',
-    'Can you answer in Dutch?',
-    'Parles français?',
-    'Hablas alemán?',
-  ];
+test('the Gaspar profile category routes to the assistant profile source instead of technology support', () => {
+  const route = resolveRetrievalRoute('Falas russo?', {
+    mode: 'direct_evidence',
+    entity: '',
+    subject: 'Russian',
+    category: 'gaspar_profile',
+  });
 
-  for (const question of questions) {
-    const route = resolveRetrievalRoute(question, {
-      mode: 'direct_evidence',
-      entity: '',
-      subject: 'Russian',
-    });
-
-    assert.equal(route.entity, 'Gaspar');
-    assert.equal(route.subject, 'assistant profile');
-    assert.deepEqual(route.sourceKeys, ['assistant-profile']);
-    assert.equal(route.forceFirstChunks, true);
-  }
+  assert.equal(route.entity, 'Gaspar');
+  assert.deepEqual(route.sourceKeys, ['assistant-profile']);
+  assert.equal(route.forceFirstChunks, true);
 });
 
 test('human language questions retrieve the assistant profile source without embeddings', async () => {
@@ -2633,7 +2634,7 @@ test('human language questions retrieve the assistant profile source without emb
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Can Gaspar answer in French?', {
       language: 'pt-PT',
-      plan: { mode: 'direct_evidence', entity: '', subject: '' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'human languages', category: 'gaspar_profile' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -2667,7 +2668,7 @@ test('Portuguese Gaspar identity questions retrieve the assistant profile source
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Who is Gaspar?', {
       language: 'pt-PT',
-      plan: { mode: 'direct_evidence', entity: 'Gaspar', subject: 'assistant profile' },
+      plan: { mode: 'direct_evidence', entity: 'Gaspar', subject: 'assistant profile', category: 'gaspar_profile' },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -2708,6 +2709,7 @@ test('Portuguese colleague questions retrieve the public team source without emb
 test('underspecified skills questions ask whether the visitor means team capabilities or agent skills', () => {
   const route = resolveRetrievalRoute('What skills do you have?', {
     mode: 'direct_evidence',
+    category: 'unclear_skills',
     entity: '',
     subject: 'skills',
   });
@@ -2718,6 +2720,7 @@ test('underspecified skills questions ask whether the visitor means team capabil
 test('agent-skill catalog questions retrieve the published skills source', () => {
   const route = resolveRetrievalRoute('What agent skills can I install for Cursor?', {
     mode: 'direct_evidence',
+    category: 'agent_skills',
     entity: '',
     subject: 'agent skills',
   });
@@ -2748,7 +2751,7 @@ test('named-person and named-stack skill questions do not ask for skills clarifi
 test('skills questions on the skills page use the agent skills source', () => {
   const route = resolveRetrievalRoute(
     'What skills do you have?',
-    { mode: 'direct_evidence', entity: '', subject: 'skills' },
+    { mode: 'direct_evidence', entity: '', subject: 'skills', category: 'unclear_skills' },
     { pathname: '/skills/', title: 'Skills', pageKind: 'static_page', sourceKeys: ['agent-skills'] }
   );
 
@@ -2761,7 +2764,7 @@ test('an unresolved personal pronoun asks for clarification', async () => {
     question: 'Does he know Python?',
     config,
     readRepository: createSupabase({}).repository,
-    answerProvider: createAnswerProvider('Does he know Python?'),
+    answerProvider: createAnswerProvider('Does he know Python?', { plan: { mode: 'direct_evidence', entity: '', subject: 'Python', category: 'unresolved_person' } }),
     embeddingProvider: createEmbeddingProvider(() => {
       throw new Error('Embeddings must not be generated for unresolved people');
     }),
@@ -2781,6 +2784,7 @@ test('person clarification is generated in the response language', async () => {
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Does he know Python?', {
+      plan: { mode: 'direct_evidence', entity: '', subject: 'Python', category: 'unresolved_person' },
       personClarificationAnswer: '誰のことですか？公開情報を確認できるように、その人の名前を教えてください。',
       onGeneratePersonClarification(question, responseLanguage) {
         generatedClarifications.push({ question, responseLanguage });
@@ -2808,6 +2812,7 @@ test('person clarification uses detected Portuguese and Spanish languages', asyn
       config,
       readRepository: createSupabase({}).repository,
       answerProvider: createAnswerProvider('Does he know Python?', {
+      plan: { mode: 'direct_evidence', entity: '', subject: 'Python', category: 'unresolved_person' },
         language,
         personClarificationAnswer: `clarification in ${language}`,
         onGeneratePersonClarification(_question, responseLanguage) {
@@ -2834,7 +2839,7 @@ test('an underspecified skills question asks for clarification without embedding
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('What skills do you have?', {
-      plan: { mode: 'direct_evidence', entity: '', subject: 'skills' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'skills', category: 'unclear_skills' },
       onGenerateSkillsClarification(question, responseLanguage) {
         generatedClarifications.push({ question, responseLanguage });
       },
@@ -2866,7 +2871,7 @@ test('skills questions on the skills page retrieve agent-skills without asking',
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('What skills do you have?', {
-      plan: { mode: 'direct_evidence', entity: '', subject: 'skills' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'skills', category: 'unclear_skills' },
     }),
     embeddingProvider: createEmbeddingProvider(() => {
       throw new Error('Embeddings must not be generated for skills page agent skills');

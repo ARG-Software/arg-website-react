@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { parseIntentResponse } from '../../../../../src/backend/rag/application/llm/outputparsers.js';
+import { parseIntentResponse, parseRetrievalPlan } from '../../../../../src/backend/rag/application/llm/outputparsers.js';
 
 test('intent parser accepts conversation transform tasks', () => {
   const result = parseIntentResponse(
@@ -44,6 +44,15 @@ test('intent parser accepts known contact needs and defaults the rest to none', 
   assert.equal(parse('careers'), 'careers');
   assert.equal(parse('book_everything'), 'none');
   assert.equal(parse(undefined), 'none');
+});
+
+test('retrieval plan parser accepts known categories and defaults the rest to general', () => {
+  const parse = (category: unknown) =>
+    parseRetrievalPlan(JSON.stringify({ questions: [{ query: 'q', mode: 'direct_evidence', category }] })).category;
+
+  assert.equal(parse('careers'), 'careers');
+  assert.equal(parse('hiring'), 'general');
+  assert.equal(parse(undefined), 'general');
 });
 
 test('intent parser defaults malformed transform tasks to simplification', () => {

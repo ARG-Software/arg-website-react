@@ -465,7 +465,7 @@ export const executableRagEvalCases: IRagEvalCase[] = [
     ],
     plan: {
       questions: [
-        retrievalQuestion('What are the latest blog posts?', 'article_discovery', '', 'blog posts'),
+        retrievalQuestion('What are the latest blog posts?', 'article_discovery', '', 'blog posts', '', 'other', 'latest_articles'),
         retrievalQuestion('What does The Stack Nobody Hypes talk about?', 'editorial', '', 'The Stack Nobody Hypes'),
         retrievalQuestion('Do you have an article about JWT?', 'article_discovery', '', 'JWT'),
       ],
@@ -622,6 +622,7 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       mode: 'direct_evidence',
       entity: 'ARG Software',
       subject: 'project budget and minimum project cost',
+      category: 'general_pricing',
     },
     sources: [source('faq-id', 'faq', 'Frequently Asked Questions', 'faq', '/#faq')],
     chunks: [
@@ -1035,9 +1036,10 @@ function retrievalQuestion(
   entity: string,
   subject: string,
   technology = '',
-  topic: IRetrievalPlan['topic'] = 'other'
+  topic: IRetrievalPlan['topic'] = 'other',
+  category: IRetrievalPlan['category'] = 'general'
 ) {
-  return { query, mode, entity, subject, technology, topic };
+  return { query, mode, entity, subject, technology, topic, category };
 }
 
 function source(

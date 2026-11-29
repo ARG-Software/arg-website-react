@@ -74,6 +74,7 @@ export function createFakeAnswerProvider(
     subject: '',
     technology: '',
     topic: 'other',
+    category: 'general',
     ...plan,
   };
 

@@ -9,12 +9,32 @@ import type {
 import type {
   RetrievalMode,
   RetrievalTopic,
+  RetrievalCategory,
   IRetrievalPlan,
   IRetrievalQuestionPlan,
 } from '../../domain/routing/retrievalplan.types.js';
 
 const RAG_INTENT = 'rag_question';
 const RETRIEVAL_MODES: RetrievalMode[] = ['direct_evidence', 'editorial', 'article_discovery'];
+const RETRIEVAL_CATEGORIES: RetrievalCategory[] = [
+  'general',
+  'audit_offerings',
+  'privacy',
+  'terms',
+  'gaspar_profile',
+  'latest_articles',
+  'open_source',
+  'external_link',
+  'project_budget',
+  'project_duration',
+  'engagement_duration',
+  'timeline_estimate',
+  'general_pricing',
+  'careers',
+  'agent_skills',
+  'unclear_skills',
+  'unresolved_person',
+];
 const RETRIEVAL_TOPICS: RetrievalTopic[] = [
   'technology',
   'architecture',
@@ -94,6 +114,7 @@ export function parseRetrievalPlan(content: string | undefined): IRetrievalPlan 
     subject: '',
     technology: '',
     topic: 'other',
+    category: 'general',
   };
 
   if (!content) {
@@ -141,6 +162,9 @@ function parseRetrievalQuestionPlan(value: unknown): IRetrievalQuestionPlan | nu
       typeof parsed.topic === 'string' && RETRIEVAL_TOPICS.includes(parsed.topic as RetrievalTopic)
         ? (parsed.topic as RetrievalTopic)
         : 'other',
+    category: RETRIEVAL_CATEGORIES.includes(parsed.category as RetrievalCategory)
+      ? (parsed.category as RetrievalCategory)
+      : 'general',
   };
 }
 

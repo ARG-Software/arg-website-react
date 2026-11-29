@@ -23,8 +23,12 @@ const AUDIT_SOURCE_KEYS = [
   'pricing-overview',
 ];
 
-function route(question: string, mode: IRetrievalPlan['mode'] = 'direct_evidence', subject = '') {
-  return resolveRetrievalRoute(question, { mode, entity: '', subject }, getKnownProjectNames());
+function route(category: IRetrievalPlan['category'], mode: IRetrievalPlan['mode'] = 'direct_evidence') {
+  return resolveRetrievalRoute(
+    '',
+    { mode, entity: '', subject: '', technology: '', topic: 'other', category },
+    getKnownProjectNames()
+  );
 }
 
 function createAuditRepository(contexts: ReturnType<typeof createContextFixture>[] = []) {
@@ -69,49 +73,21 @@ function createAuditRepository(contexts: ReturnType<typeof createContextFixture>
   });
 }
 
-test('audit and extension questions use the audit offerings route', () => {
-  const questions = [
-    'How much does the audit cost?',
-    'Is the browser extension free?',
-    'Where can I install ARG Architect?',
-    'How do I book an architecture call?',
-    'What is not included in the architecture review?',
-    'Does the extension track me or send my data anywhere?',
-    'Tell me about the extension',
-    'Do you do audits?',
-    'How much is the report review?',
-  ];
+test('the audit offerings category uses the audit offerings route', () => {
+  const result = route('audit_offerings');
 
-  for (const question of questions) {
-    const result = route(question);
-
-    assert.equal(result.kind, 'audit_offerings', question);
-    assert.deepEqual(result.sourceKeys, AUDIT_SOURCE_KEYS, question);
-  }
+  assert.equal(result.kind, 'audit_offerings');
+  assert.deepEqual(result.sourceKeys, AUDIT_SOURCE_KEYS);
+  assert.notEqual(route('agent_skills').kind, 'audit_offerings');
+  assert.notEqual(route('general').kind, 'audit_offerings');
 });
 
-test('similarly named things do not use the audit offerings route', () => {
-  assert.notEqual(route('What is arg-web-audit?').kind, 'audit_offerings');
-  assert.notEqual(route('What is arg-security-audit?').kind, 'audit_offerings');
-  assert.notEqual(route('How do I install arg-browser-extension?').kind, 'audit_offerings');
-  assert.notEqual(route('Tell me about senior team extension').kind, 'audit_offerings');
-  assert.notEqual(route('Can you build a Chrome extension for us?').kind, 'audit_offerings');
-  assert.notEqual(
-    route('How should a team audit its dependencies?', 'editorial').kind,
-    'audit_offerings'
-  );
-});
-
-test('article questions about audits stay on the blog route', () => {
-  assert.equal(
-    route('Do you have articles about website audits?', 'article_discovery').kind,
-    'blog'
-  );
-  assert.equal(route('What have you written about auditing?').kind, 'blog');
+test('article discovery about audits stays on the blog route', () => {
+  assert.equal(route('audit_offerings', 'article_discovery').kind, 'blog');
 });
 
 test('pricing questions without an offering keep the general pricing route', () => {
-  const result = route('How much do you charge?', 'direct_evidence', 'pricing');
+  const result = route('general_pricing');
 
   assert.equal(result.kind, 'commercial_delivery');
   assert.equal(result.commercialKind, 'general_pricing');
@@ -130,7 +106,7 @@ test('audit offerings retrieval returns the four summaries plus matching detail'
     config: createTestConfig({ matchCount: 1 }),
     readRepository: repository,
     answerProvider: createFakeAnswerProvider('Audit answer', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Architect', subject: 'security checks' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Architect', subject: 'security checks', category: 'audit_offerings' },
     }),
     embeddingProvider: createFakeEmbeddingProvider(async texts => texts.map(() => [0.1, 0.2])),
   });
@@ -159,7 +135,7 @@ test('the summary of the best matching audit source leads so it is the one cited
     config: createTestConfig({ matchCount: 1 }),
     readRepository: repository,
     answerProvider: createFakeAnswerProvider('Review answer', {
-      plan: { mode: 'direct_evidence', entity: '', subject: 'architecture review scope' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'architecture review scope', category: 'audit_offerings' },
     }),
     embeddingProvider: createFakeEmbeddingProvider(async texts => texts.map(() => [0.1, 0.2])),
   });
@@ -187,7 +163,7 @@ test('general pricing retrieval puts the pricing overview before the FAQ budget'
     config: createTestConfig({ matchCount: 1 }),
     readRepository: repository,
     answerProvider: createFakeAnswerProvider('Pricing answer', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'pricing' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'pricing', category: 'general_pricing' },
     }),
     embeddingProvider: createFakeEmbeddingProvider(() => {
       throw new Error('Embeddings must not be generated for general pricing');

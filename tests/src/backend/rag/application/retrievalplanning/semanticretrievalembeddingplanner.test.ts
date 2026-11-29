@@ -81,6 +81,7 @@ function item(
       subject: options.subject ?? '',
       technology: options.technology ?? '',
       topic: options.topic ?? 'other',
+      category: options.category ?? 'general',
     },
     route: {
       kind,
