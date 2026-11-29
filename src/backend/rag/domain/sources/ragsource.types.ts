@@ -13,6 +13,7 @@ export type RagSourceType =
   | 'working_with_us'
   | 'faq'
   | 'blog_post'
+  | 'pattern'
   | 'local_document'
   | 'external_page';
 

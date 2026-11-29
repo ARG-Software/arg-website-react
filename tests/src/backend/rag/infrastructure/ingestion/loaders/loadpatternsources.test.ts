@@ -14,7 +14,7 @@ test('pattern sources are site pages keyed and linked by pattern slug', async ()
   const cqrs = sources.find(source => source.sourceKey === 'pattern-cqrs');
 
   assert.equal(sources.length, 10);
-  assert.ok(sources.every(source => source.sourceType === 'homepage'));
+  assert.ok(sources.every(source => source.sourceType === 'pattern'));
   assert.ok(cqrs);
   assert.equal(cqrs.url, '/patterns/cqrs/');
   assert.match(cqrs.content, /^Architecture pattern\nTitle: CQRS Pattern\n/u);

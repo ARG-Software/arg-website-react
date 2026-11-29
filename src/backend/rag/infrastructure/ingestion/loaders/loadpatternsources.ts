@@ -64,7 +64,7 @@ async function loadPatternSource(
   }
 
   return createSource({
-    sourceType: 'homepage',
+    sourceType: 'pattern',
     sourceKey: `pattern-${slug}`,
     title,
     url: `/patterns/${slug}/`,

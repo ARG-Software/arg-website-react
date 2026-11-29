@@ -16,6 +16,7 @@ const CONTEXT_SOURCE_TYPES: RagSourceType[] = [
   'working_with_us',
   'faq',
   'blog_post',
+  'pattern',
 ];
 
 export class ForcedFirstChunksRetrievalStrategy implements IRetrievalStrategy {

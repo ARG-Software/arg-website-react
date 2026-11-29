@@ -4,7 +4,7 @@ import type { IRagChunkSearchRepository } from '../../ports/iragchunksearch.repo
 import { createContextFromMatchedChunk } from '../contextsmapper.js';
 import {
   AUTHORITATIVE_TECHNOLOGY_SOURCE_TYPES,
-  BLOG_TECHNOLOGY_SOURCE_TYPES,
+  TECHNICAL_WRITING_SOURCE_TYPES,
   filterExactTechnologyEvidence,
   getTechnologySourcePriority,
   isExactTechnologySubject,
@@ -41,7 +41,7 @@ export class ExactTechnologyEvidenceRetriever {
     const contexts = await this.chunkSearchRepository.findChunksByText({
       terms: getTechnologySearchTerms(subject),
       matchCount: Math.max(this.config.matchCount * 2, 12),
-      sourceTypes: BLOG_TECHNOLOGY_SOURCE_TYPES,
+      sourceTypes: TECHNICAL_WRITING_SOURCE_TYPES,
     }).then(chunks => chunks.map(chunk => createContextFromMatchedChunk(chunk, this.config.siteUrl)));
 
     return filterExactTechnologyEvidence(contexts, subject).slice(0, 2);

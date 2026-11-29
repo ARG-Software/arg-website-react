@@ -15,7 +15,7 @@ export const AUTHORITATIVE_TECHNOLOGY_SOURCE_TYPES: RagSourceType[] = [
   'homepage',
   'about',
 ];
-export const BLOG_TECHNOLOGY_SOURCE_TYPES: RagSourceType[] = ['blog_post'];
+export const TECHNICAL_WRITING_SOURCE_TYPES: RagSourceType[] = ['blog_post', 'pattern'];
 
 const SOURCE_TYPE_PRIORITY = new Map(
   AUTHORITATIVE_TECHNOLOGY_SOURCE_TYPES.map((sourceType, index) => [sourceType, index])

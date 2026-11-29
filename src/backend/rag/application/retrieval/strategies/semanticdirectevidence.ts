@@ -3,7 +3,6 @@ import type { IRetrievedContext } from '../../../domain/sources/retrievedcontext
 import type { IRetrievalRoute } from '../../../domain/routing/retrievalroute.types.js';
 import type { RagSourceOrigin, RagSourceType } from '../../../domain/sources/ragsource.types.js';
 import {
-  BLOG_SOURCE_TYPES,
   DIRECT_EVIDENCE_SOURCE_TYPES,
   FAQ_SOURCE_TYPES,
   OFFICIAL_WEBSITE_SOURCE_TYPES,
@@ -21,6 +20,7 @@ import {
   filterExactTechnologyEvidence,
   isExactTechnologySubject,
   shouldUseBlogTechnologyEvidence,
+  TECHNICAL_WRITING_SOURCE_TYPES,
 } from '../../../domain/claims/technologyclaims.js';
 import type { IRagChunkSearchRepository } from '../../ports/iragchunksearch.repository.js';
 import type { IRagChunkReadRepository } from '../../ports/iragchunk.repository.js';
@@ -149,7 +149,7 @@ export class DirectEvidenceRetrievalStrategy implements IRetrievalStrategy {
       TRUSTED_EXTERNAL_ORIGIN
     );
     const blogTechnologyEvidence = shouldUseBlogTechnologyEvidence(route, person, entitySource)
-      ? await this.searchInOrigin(search, BLOG_SOURCE_TYPES, FIRST_PARTY_ORIGIN)
+      ? await this.searchInOrigin(search, TECHNICAL_WRITING_SOURCE_TYPES, FIRST_PARTY_ORIGIN)
       : [];
     const mergedContextLimit = isExactTechnologySubject(route.subject)
       ? Number.MAX_SAFE_INTEGER

@@ -70,7 +70,7 @@ Available aliases: `@components`, `@hooks`, `@constants`, `@providers`, `@utils`
 - Body blocks render through `renderArticleBlock` in `src/frontend/components/content/ArticleBlock.jsx`, shared with `BlogPostPage`
 - Code examples are C# and TypeScript; compile every snippet (`dotnet build`, strict `tsc --noEmit`) before publishing
 - To link an article to a pattern, add the post slug to the pattern's `relatedPosts`; the blog post then shows a "Pattern reference" line automatically (runtime and prerender). `npm run check:content` fails on unknown slugs
-- Gaspar ingests patterns through `loadpatternsources.ts` as `homepage` sources keyed `pattern-{slug}` with URL `/patterns/{slug}/`; a retrieved pattern adds its `relatedPosts` articles to Gaspar's article recommendations
+- Gaspar ingests patterns through `loadpatternsources.ts` as `pattern` sources keyed `pattern-{slug}` with URL `/patterns/{slug}/`. Patterns are searched only for technical questions (with blog posts), never as company pages; a retrieved pattern adds its `relatedPosts` articles to Gaspar's article recommendations
 
 ### 3.8 External Links Service
 - `src/frontend/services/linksService.js` centralizes all external URLs
