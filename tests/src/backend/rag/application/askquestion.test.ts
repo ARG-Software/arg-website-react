@@ -48,7 +48,7 @@ function resolveRetrievalRoute(
 ) {
   return resolveDomainRetrievalRoute(
     retrievalQuestion,
-    { technology: '', topic: 'other', category: 'general', ...plan },
+    { technology: '', topic: 'other', category: 'general', currentPage: false, ...plan },
     getKnownProjectNames(),
     pageContext
   );
@@ -927,7 +927,7 @@ test('project page context resolves this-project duration questions', async () =
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('How much time did it took to do this project?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration', category: 'project_duration' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'project duration', category: 'project_duration', currentPage: true },
       onGenerateAnswer(question) {
         answerQuestion = question;
       },
@@ -965,7 +965,7 @@ test('project page context resolves translated current-project questions', async
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Tell me more about this project', {
       language: 'pt-PT',
-      plan: { mode: 'direct_evidence', entity: '', subject: 'project overview' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'project overview', currentPage: true },
       onClassifyIntent(_question, pageContext) {
         classifiedPageContext = pageContext;
       },
@@ -1035,7 +1035,7 @@ test('homepage active-section context retrieves the visible section source', asy
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Tell me more about this section', {
-      plan: { mode: 'direct_evidence', entity: '', subject: 'section' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'section', currentPage: true },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -1046,7 +1046,7 @@ test('homepage active-section context retrieves the visible section source', asy
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('What kind of work is shown here?', {
-      plan: { mode: 'direct_evidence', entity: '', subject: 'work examples' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'work examples', currentPage: true },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -1077,7 +1077,7 @@ test('homepage faq section context retrieves faq sources for this-section budget
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('What does this section say about budget?', {
-      plan: { mode: 'direct_evidence', entity: '', subject: 'budget' },
+      plan: { mode: 'direct_evidence', entity: '', subject: 'budget', currentPage: true },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,
@@ -1161,7 +1161,7 @@ test('static page context retrieves page-specific sources', async () => {
       config,
       readRepository: supabase.repository,
       answerProvider: createAnswerProvider(item.question, {
-        plan: { mode: 'direct_evidence', entity: '', subject: 'page content' },
+        plan: { mode: 'direct_evidence', entity: '', subject: 'page content', currentPage: true },
       }),
       embeddingProvider,
       fallbackEmbeddingProvider: embeddingProvider,
@@ -1235,7 +1235,7 @@ test('blog page context retrieves the current article source', async () => {
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('What is this article about?', {
-      plan: { mode: 'editorial', entity: '', subject: 'article summary' },
+      plan: { mode: 'editorial', entity: '', subject: 'article summary', currentPage: true },
     }),
     embeddingProvider,
     fallbackEmbeddingProvider: embeddingProvider,

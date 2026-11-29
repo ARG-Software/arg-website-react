@@ -117,6 +117,7 @@ export function parseRetrievalPlan(content: string | undefined): IRetrievalPlan 
     technology: '',
     topic: 'other',
     category: 'general',
+    currentPage: false,
   };
 
   if (!content) {
@@ -167,6 +168,7 @@ function parseRetrievalQuestionPlan(value: unknown): IRetrievalQuestionPlan | nu
     category: RETRIEVAL_CATEGORIES.includes(parsed.category as RetrievalCategory)
       ? (parsed.category as RetrievalCategory)
       : 'general',
+    currentPage: parsed.currentPage === true,
   };
 }
 

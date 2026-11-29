@@ -19,9 +19,6 @@ export interface IRetrievalItemResult extends IRoutedRetrievalItem {
   contexts: IRetrievedContext[];
 }
 
-const CONTEXTUAL_REFERENCE_PATTERN =
-  /\b(?:this|current|that)\s+(?:page|project|case|case study|section|article|post|work)\b|\b(?:here|shown here|on this page)\b/i;
-
 export function createRoutedRetrievalItems(
   plan: IRetrievalPlan & { questions?: IRetrievalQuestionPlan[] },
   question: string,
@@ -69,7 +66,7 @@ function applyPageContext(
   originalQuestion: string,
   pageContext: IPageContext | null
 ): IContextualRetrievalItem {
-  if (!pageContext || !isContextualReference(`${originalQuestion} ${item.query}`)) {
+  if (!pageContext || !item.currentPage) {
     return item;
   }
 
@@ -100,10 +97,6 @@ function applyProjectPageContext(
     entity: isCompanyEntityName(item.entity) ? projectName : item.entity || projectName,
     query: `${projectName} ${item.subject || item.query || originalQuestion}`.trim(),
   };
-}
-
-function isContextualReference(value: string): boolean {
-  return CONTEXTUAL_REFERENCE_PATTERN.test(value);
 }
 
 function isCompanyEntityName(value: string): boolean {

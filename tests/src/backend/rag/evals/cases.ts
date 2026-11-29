@@ -1039,7 +1039,7 @@ function retrievalQuestion(
   topic: IRetrievalPlan['topic'] = 'other',
   category: IRetrievalPlan['category'] = 'general'
 ) {
-  return { query, mode, entity, subject, technology, topic, category };
+  return { query, mode, entity, subject, technology, topic, category, currentPage: false };
 }
 
 function source(

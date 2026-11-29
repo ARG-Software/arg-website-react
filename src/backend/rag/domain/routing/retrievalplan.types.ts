@@ -40,6 +40,8 @@ export interface IRetrievalQuestionPlan {
   technology: string;
   topic: RetrievalTopic;
   category: RetrievalCategory;
+  // True when the item asks about the page the visitor is viewing ("this project", "here").
+  currentPage: boolean;
 }
 
 export interface IRetrievalPlan extends IRetrievalQuestionPlan {

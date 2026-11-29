@@ -26,7 +26,7 @@ const AUDIT_SOURCE_KEYS = [
 function route(category: IRetrievalPlan['category'], mode: IRetrievalPlan['mode'] = 'direct_evidence') {
   return resolveRetrievalRoute(
     '',
-    { mode, entity: '', subject: '', technology: '', topic: 'other', category },
+    { mode, entity: '', subject: '', technology: '', topic: 'other', category, currentPage: false },
     getKnownProjectNames()
   );
 }

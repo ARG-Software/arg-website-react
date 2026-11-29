@@ -82,6 +82,7 @@ function item(
       technology: options.technology ?? '',
       topic: options.topic ?? 'other',
       category: options.category ?? 'general',
+      currentPage: options.currentPage ?? false,
     },
     route: {
       kind,
