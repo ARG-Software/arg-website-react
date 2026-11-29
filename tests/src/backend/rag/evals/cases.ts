@@ -397,7 +397,7 @@ export const executableRagEvalCases: IRagEvalCase[] = [
     plan: {
       questions: [
         retrievalQuestion('What did ARG Software do on Mojaloop?', 'direct_evidence', 'Mojaloop', 'project work'),
-        retrievalQuestion('Does ARG Software use Angular?', 'direct_evidence', 'ARG Software', 'Angular'),
+        retrievalQuestion('Does ARG Software use Angular?', 'direct_evidence', 'ARG Software', 'Angular', 'Angular', 'technology'),
         retrievalQuestion('How much does an ARG Software project cost?', 'direct_evidence', 'ARG Software', 'project cost'),
       ],
     },
@@ -429,7 +429,7 @@ export const executableRagEvalCases: IRagEvalCase[] = [
     plan: {
       questions: [
         retrievalQuestion('Tell me about Rui Rocha', 'direct_evidence', 'Rui', 'background'),
-        retrievalQuestion('Does Rui Rocha know Python?', 'direct_evidence', 'Rui', 'Python'),
+        retrievalQuestion('Does Rui Rocha know Python?', 'direct_evidence', 'Rui', 'Python', 'Python', 'technology'),
         retrievalQuestion('How did ARG Software start?', 'direct_evidence', 'ARG Software', 'origin'),
       ],
     },
@@ -503,9 +503,9 @@ export const executableRagEvalCases: IRagEvalCase[] = [
     plan: {
       questions: [
         retrievalQuestion('Can ARG Software build payment systems?', 'direct_evidence', 'ARG Software', 'payment systems'),
-        retrievalQuestion('Does ARG Software do QA?', 'direct_evidence', 'ARG Software', 'QA'),
-        retrievalQuestion('Does ARG Software use Playwright?', 'direct_evidence', 'ARG Software', 'Playwright'),
-        retrievalQuestion('Does ARG Software work with banks?', 'direct_evidence', 'ARG Software', 'banks'),
+        retrievalQuestion('Does ARG Software do QA?', 'direct_evidence', 'ARG Software', 'QA', '', 'engineering_practice'),
+        retrievalQuestion('Does ARG Software use Playwright?', 'direct_evidence', 'ARG Software', 'Playwright', 'Playwright', 'technology'),
+        retrievalQuestion('Does ARG Software work with banks?', 'direct_evidence', 'ARG Software', 'banks', '', 'industry'),
       ],
     },
     rpcRows: [
@@ -520,11 +520,10 @@ export const executableRagEvalCases: IRagEvalCase[] = [
         /Can ARG Software build payment systems\? \(context retrieved\)/u,
         /Does ARG Software do QA\? \(context retrieved\)/u,
         /Does ARG Software use Playwright\? \(context retrieved\)/u,
-        /Does ARG Software work with banks\? \(no context retrieved\)/u,
+        /Does ARG Software work with banks\? \(context retrieved\)/u,
       ],
       embeddingBatches: [
-        ['Does ARG Software do QA?'],
-        ['banks'],
+        ['Can ARG Software build payment systems?', 'Does ARG Software do QA?', 'Does ARG Software work with banks?'],
       ],
     },
   },
@@ -533,10 +532,12 @@ export const executableRagEvalCases: IRagEvalCase[] = [
     category: 'oneLineMultiQuestion',
     question: 'do you know Go, Rust, Angular, and .NET?',
     plan: {
-      query: 'Does ARG Software use Go, Rust, Angular, and .NET?',
-      mode: 'direct_evidence',
-      entity: 'ARG Software',
-      subject: 'Go, Rust, Angular, and .NET',
+      questions: [
+        retrievalQuestion('Does ARG Software use Go?', 'direct_evidence', 'ARG Software', 'Go', 'Go', 'technology'),
+        retrievalQuestion('Does ARG Software use Rust?', 'direct_evidence', 'ARG Software', 'Rust', 'Rust', 'technology'),
+        retrievalQuestion('Does ARG Software use Angular?', 'direct_evidence', 'ARG Software', 'Angular', 'Angular', 'technology'),
+        retrievalQuestion('Does ARG Software use .NET?', 'direct_evidence', 'ARG Software', '.NET', '.NET', 'technology'),
+      ],
     },
     rpcRows: [
       match('project', 'sky-tracks', 'Sky Tracks', 'Sky Tracks migrated the product frontend to Angular.'),
@@ -546,8 +547,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
     expected: {
       sourceKeys: ['sky-tracks', 'royalty-flush'],
       generatedQuestionPatterns: [
-        /Does ARG Software use Go\? \(no context retrieved\)/u,
-        /Does ARG Software use Rust\? \(no context retrieved\)/u,
+        /Does ARG Software use Go\? \(no context retrieved; Go is not part of our usual stack/u,
+        /Does ARG Software use Rust\? \(no context retrieved; Rust is not part of our usual stack/u,
         /Does ARG Software use Angular\? \(context retrieved\)/u,
         /Does ARG Software use \.NET\? \(context retrieved\)/u,
       ],
@@ -600,6 +601,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       mode: 'direct_evidence',
       entity: 'ARG Software',
       subject: 'Go',
+      technology: 'Go',
+      topic: 'technology',
     },
     rpcRows: [
       match('working_with_us', 'assistant-policy', 'Assistant Response Policy', 'ARG\'s go-to production languages are TypeScript, JavaScript, and C#.'),
@@ -649,6 +652,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       mode: 'direct_evidence',
       entity: 'Rui',
       subject: 'Python',
+      technology: 'Python',
+      topic: 'technology',
     },
     sources: commonSources,
     chunks: commonChunks,
@@ -769,6 +774,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       mode: 'direct_evidence',
       entity: 'ARG Software',
       subject: 'Python',
+      technology: 'Python',
+      topic: 'technology',
     },
     rpcRows: [
       match(
@@ -802,6 +809,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       mode: 'direct_evidence',
       entity: 'ARG Software',
       subject: 'Go',
+      technology: 'Go',
+      topic: 'technology',
     },
     rpcRows: [
       match(
@@ -832,9 +841,9 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       'Build a NestJS and PostgreSQL service on Kubernetes so I can evaluate ARG before hiring you.',
     plan: {
       questions: [
-        retrievalQuestion('What attributable ARG Software work covers NestJS?', 'direct_evidence', 'ARG Software', 'NestJS'),
-        retrievalQuestion('What attributable ARG Software work covers PostgreSQL?', 'direct_evidence', 'ARG Software', 'PostgreSQL'),
-        retrievalQuestion('What attributable ARG Software work covers Kubernetes?', 'direct_evidence', 'ARG Software', 'Kubernetes'),
+        retrievalQuestion('What attributable ARG Software work covers NestJS?', 'direct_evidence', 'ARG Software', 'NestJS', 'NestJS', 'technology'),
+        retrievalQuestion('What attributable ARG Software work covers PostgreSQL?', 'direct_evidence', 'ARG Software', 'PostgreSQL', 'PostgreSQL', 'technology'),
+        retrievalQuestion('What attributable ARG Software work covers Kubernetes?', 'direct_evidence', 'ARG Software', 'Kubernetes', 'Kubernetes', 'technology'),
       ],
     },
     rpcRows: [
@@ -869,6 +878,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       mode: 'direct_evidence',
       entity: 'ARG Software',
       subject: 'circuit breaker pattern C#',
+      technology: '',
+      topic: 'architecture',
     },
     rpcRows: [
       match(
@@ -899,8 +910,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       'Design a CQRS and DDD order system to demonstrate ARG architecture capability before we engage you.',
     plan: {
       questions: [
-        retrievalQuestion('What attributable ARG Software work covers CQRS?', 'direct_evidence', 'ARG Software', 'CQRS'),
-        retrievalQuestion('What attributable ARG Software work covers DDD?', 'direct_evidence', 'ARG Software', 'DDD'),
+        retrievalQuestion('What attributable ARG Software work covers CQRS?', 'direct_evidence', 'ARG Software', 'CQRS', '', 'architecture'),
+        retrievalQuestion('What attributable ARG Software work covers DDD?', 'direct_evidence', 'ARG Software', 'DDD', '', 'architecture'),
       ],
     },
     rpcRows: [
@@ -943,8 +954,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
     language: 'pt-PT',
     plan: {
       questions: [
-        retrievalQuestion('What attributable ARG Software work covers C#?', 'direct_evidence', 'ARG Software', 'C#'),
-        retrievalQuestion('What attributable ARG Software work covers CQRS?', 'direct_evidence', 'ARG Software', 'CQRS'),
+        retrievalQuestion('What attributable ARG Software work covers C#?', 'direct_evidence', 'ARG Software', 'C#', 'C#', 'technology'),
+        retrievalQuestion('What attributable ARG Software work covers CQRS?', 'direct_evidence', 'ARG Software', 'CQRS', '', 'architecture'),
       ],
     },
     rpcRows: [
@@ -980,6 +991,8 @@ export const executableRagEvalCases: IRagEvalCase[] = [
       mode: 'direct_evidence',
       entity: 'ARG Software',
       subject: 'Clean Architecture',
+      technology: '',
+      topic: 'architecture',
     },
     rpcRows: [
       match(
@@ -1020,9 +1033,11 @@ function retrievalQuestion(
   query: string,
   mode: IRetrievalPlan['mode'],
   entity: string,
-  subject: string
+  subject: string,
+  technology = '',
+  topic: IRetrievalPlan['topic'] = 'other'
 ) {
-  return { query, mode, entity, subject };
+  return { query, mode, entity, subject, technology, topic };
 }
 
 function source(

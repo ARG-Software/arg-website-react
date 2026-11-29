@@ -1,6 +1,5 @@
 import type { EmbeddingIndex } from '../../domain/sources/ragsource.types.js';
 import type { IRoutedRetrievalItem } from '../../domain/routing/retrievalitems.js';
-import { isExactTechnologySubject } from '../../domain/claims/technologyclaims.js';
 import { isProjectReferenceQuestion } from '../../domain/claims/projectreferenceclaims.js';
 import { SemanticEmbeddingResolver } from '../retrieval/embeddingresolver.js';
 
@@ -48,7 +47,7 @@ function requiresSemanticEmbedding(item: IRoutedRetrievalItem): boolean {
     return false;
   }
 
-  if (isExactTechnologySubject(item.plan.subject)) {
+  if (item.plan.technology) {
     return false;
   }
 

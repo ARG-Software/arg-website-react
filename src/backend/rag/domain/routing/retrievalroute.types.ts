@@ -1,4 +1,5 @@
 import type { RagSourceType } from '../sources/ragsource.types.js';
+import type { RetrievalTopic } from './retrievalplan.types.js';
 
 export type RetrievalRouteKind =
   | 'audit_offerings'
@@ -28,6 +29,8 @@ export interface IRetrievalRoute {
   firstPartySourceTypes: RagSourceType[] | null;
   entity: string;
   subject: string;
+  technology?: string;
+  topic?: RetrievalTopic;
   sourceKeys?: string[];
   forceFirstChunks?: boolean;
   blogKind?: BlogRouteKind;

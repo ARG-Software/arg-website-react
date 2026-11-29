@@ -3,13 +3,6 @@ import type { IRetrievedContext } from '../sources/retrievedcontext.types.js';
 import type { IRetrievalPlan, IRetrievalQuestionPlan } from './retrievalplan.types.js';
 import type { IRetrievalRoute } from './retrievalroute.types.js';
 import { resolveRetrievalRoute } from './retrievalroute.js';
-import { extractTechnologyName } from '../technologies/technologynames.js';
-import {
-  createTechnologySupportQuery,
-  isEngineeringPracticeQuestion,
-  isTechnologySupportQuestion,
-  splitTechnologySubjects,
-} from '../technologies/technologyquestions.js';
 
 interface IContextualRetrievalItem extends IRetrievalQuestionPlan {
   sourceKeys?: string[];
@@ -49,6 +42,8 @@ export function createRoutedRetrievalItems(
       retrievalQuestion,
       route: {
         ...route,
+        technology: item.technology,
+        topic: item.topic,
         ...(item.sourceKeys ? { sourceKeys: item.sourceKeys } : {}),
         ...(item.forceFirstChunks ? { forceFirstChunks: item.forceFirstChunks } : {}),
       },
@@ -63,15 +58,10 @@ function createRetrievalItems(
 ): IContextualRetrievalItem[] {
   const items = plan.questions?.length ? plan.questions : [plan];
   return items
-    .flatMap(item => createTechnologySubjectItems(item, question))
     .map(item => ({
+      ...item,
       query: item.query || question,
-      mode:
-        shouldUseDirectEvidenceForTechnology(question, item) || isServiceEnquiry(item)
-          ? 'direct_evidence'
-          : item.mode,
-      entity: item.entity,
-      subject: item.subject,
+      mode: isTechnologyQuestion(item) || isServiceEnquiry(item) ? 'direct_evidence' : item.mode,
     }))
     .map(item => applyPageContext(item, question, pageContext))
     .filter(item => item.query || item.subject || item.entity)
@@ -148,42 +138,6 @@ function getPageContextLabel(pageContext: IPageContext): string {
   return pageContext.title || pageContext.pathname;
 }
 
-function createTechnologySubjectItems(
-  item: IRetrievalQuestionPlan,
-  originalQuestion: string
-): IRetrievalQuestionPlan[] {
-  if (
-    item.mode === 'article_discovery' ||
-    isEngineeringPracticeQuestion(originalQuestion, item.subject) ||
-    !isTechnologySupportQuestion(originalQuestion)
-  ) {
-    return [item];
-  }
-
-  const subjects = splitTechnologySubjects(item.subject);
-
-  if (subjects.length <= 1) {
-    return [item];
-  }
-
-  return subjects.map(subject => ({
-    ...item,
-    query: createTechnologySupportQuery(item, subject),
-    subject,
-  }));
-}
-
-function shouldUseDirectEvidenceForTechnology(
-  originalQuestion: string,
-  item: IRetrievalQuestionPlan
-): boolean {
-  if (
-    item.mode === 'article_discovery' ||
-    isEngineeringPracticeQuestion(originalQuestion, item.subject) ||
-    !isTechnologySupportQuestion(originalQuestion)
-  ) {
-    return false;
-  }
-
-  return Boolean(extractTechnologyName(item.subject));
+function isTechnologyQuestion(item: IRetrievalQuestionPlan): boolean {
+  return item.mode !== 'article_discovery' && item.topic === 'technology' && Boolean(item.technology);
 }

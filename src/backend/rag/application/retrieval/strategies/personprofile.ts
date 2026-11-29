@@ -5,7 +5,7 @@ import {
   asksProfessionalBackground,
   getPersonKey,
 } from '../../../domain/claims/personprofileclaims.js';
-import { normalizeName } from '../../../domain/technologies/technologynames.js';
+import { normalizeName } from '../../../domain/shared/text.js';
 import { mergeComplementaryContexts } from '../../../domain/sources/contextmerge.js';
 import type { IRagChunkReadRepository } from '../../ports/iragchunk.repository.js';
 import type { IRagChunkSearchRepository } from '../../ports/iragchunksearch.repository.js';

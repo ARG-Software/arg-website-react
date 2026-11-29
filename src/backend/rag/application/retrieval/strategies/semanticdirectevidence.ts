@@ -8,17 +8,15 @@ import {
   OFFICIAL_WEBSITE_SOURCE_TYPES,
   TRUSTED_EXTERNAL_SOURCE_TYPES,
 } from '../../../domain/routing/retrievalroute.js';
-import { normalizeName } from '../../../domain/technologies/technologynames.js';
+import { normalizeName } from '../../../domain/shared/text.js';
 import {
   filterIndividualContextsForCompanyLevelQuestion,
   isCompanyOrTeamEntity,
   isTechnicalCapabilityRoute,
-  shouldUseLexicalBlogTechnologyEvidence,
 } from '../../../domain/claims/evidencepolicy.js';
 import { mergePrioritizedContexts } from '../../../domain/sources/contextmerge.js';
 import {
   filterExactTechnologyEvidence,
-  isExactTechnologySubject,
   shouldUseBlogTechnologyEvidence,
   TECHNICAL_WRITING_SOURCE_TYPES,
 } from '../../../domain/claims/technologyclaims.js';
@@ -100,11 +98,9 @@ export class DirectEvidenceRetrievalStrategy implements IRetrievalStrategy {
     const excludeIndividualEvidence = !person && (!entitySource || isCompanyQuestion);
     const excludeNamedIndividualContent = excludeIndividualEvidence && isTechnicalCapabilityRoute(route);
 
-    if (route.subject && excludeIndividualEvidence) {
-      const lexicalTechnologyEvidence = await this.retrieveLexicalTechnologyEvidence(
-        route,
-        person,
-        entitySource,
+    if (route.technology && excludeIndividualEvidence) {
+      const lexicalTechnologyEvidence = filterIndividualContextsForCompanyLevelQuestion(
+        await this.exactTechnologyRetriever.retrieveAuthoritativeEvidence(route.technology),
         excludeNamedIndividualContent
       );
 
@@ -151,7 +147,7 @@ export class DirectEvidenceRetrievalStrategy implements IRetrievalStrategy {
     const blogTechnologyEvidence = shouldUseBlogTechnologyEvidence(route, person, entitySource)
       ? await this.searchInOrigin(search, TECHNICAL_WRITING_SOURCE_TYPES, FIRST_PARTY_ORIGIN)
       : [];
-    const mergedContextLimit = isExactTechnologySubject(route.subject)
+    const mergedContextLimit = route.technology
       ? Number.MAX_SAFE_INTEGER
       : this.config.matchCount;
     const directEvidence = mergePrioritizedContexts(
@@ -165,38 +161,16 @@ export class DirectEvidenceRetrievalStrategy implements IRetrievalStrategy {
       ],
       mergedContextLimit
     );
-    const exactTechnologyEvidence = filterExactTechnologyEvidence(directEvidence, route.subject).slice(
+    const exactTechnologyEvidence = filterExactTechnologyEvidence(directEvidence, route.technology).slice(
       0,
       this.config.matchCount
     );
 
-    if (isExactTechnologySubject(route.subject) || person || exactTechnologyEvidence.length > 0) {
+    if (route.technology || person || exactTechnologyEvidence.length > 0) {
       return exactTechnologyEvidence;
     }
 
     return this.retrieveSemanticEvidence(route.subject, semanticSearch);
-  }
-
-  private async retrieveLexicalTechnologyEvidence(
-    route: IRetrievalRoute,
-    person: RagSourceRecord | null,
-    entitySource: RagSourceRecord | null,
-    excludeNamedIndividualContent: boolean
-  ): Promise<IRetrievedContext[]> {
-    const authoritativeEvidence = filterIndividualContextsForCompanyLevelQuestion(
-      await this.exactTechnologyRetriever.retrieveAuthoritativeEvidence(route.subject),
-      excludeNamedIndividualContent
-    );
-
-    if (authoritativeEvidence.length === 0) {
-      return [];
-    }
-
-    const blogEvidence = shouldUseLexicalBlogTechnologyEvidence(route, person, entitySource)
-      ? await this.exactTechnologyRetriever.retrieveBlogEvidence(route.subject)
-      : [];
-
-    return mergePrioritizedContexts([authoritativeEvidence, blogEvidence], this.config.matchCount);
   }
 
   private async findDirectSource(entity: string): Promise<RagSourceRecord | null> {

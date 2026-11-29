@@ -3,7 +3,6 @@ import type { RagSourceType } from '../sources/ragsource.types.js';
 import type { IRetrievalPlan } from './retrievalplan.types.js';
 import type { IRetrievalRoute } from './retrievalroute.types.js';
 import { normalizeName } from '../shared/text.js';
-import { extractTechnologyName } from '../technologies/technologynames.js';
 
 export type { IRetrievalRoute, RetrievalRouteKind } from './retrievalroute.types.js';
 
@@ -75,7 +74,7 @@ const AUDIT_OFFERING_SOURCE_KEYS = [
 
 export function resolveRetrievalRoute(
   retrievalQuestion: string,
-  plan: Pick<IRetrievalPlan, 'mode' | 'entity' | 'subject'>,
+  plan: Pick<IRetrievalPlan, 'mode' | 'entity' | 'subject' | 'technology'>,
   knownProjectNames: string[] = [],
   pageContext: IPageContext | null = null
 ): IRetrievalRoute {
@@ -215,7 +214,7 @@ export function resolveRetrievalRoute(
     );
   }
 
-  if (TECHNOLOGY_QUALITY_PATTERN.test(routeText)) {
+  if (plan.technology || TECHNOLOGY_QUALITY_PATTERN.test(routeText)) {
     return createRoute('technology_quality', DIRECT_EVIDENCE_SOURCE_TYPES, plan);
   }
 
@@ -336,7 +335,7 @@ function isSkillsPage(pageContext: IPageContext | null): boolean {
 
 function isUnderspecifiedSkillsQuestion(
   retrievalQuestion: string,
-  plan: Pick<IRetrievalPlan, 'entity' | 'subject'>
+  plan: Pick<IRetrievalPlan, 'entity' | 'subject' | 'technology'>
 ): boolean {
   const routeText = `${retrievalQuestion} ${plan.subject}`;
   if (!SKILLS_WORD_PATTERN.test(routeText) || isAgentSkillsQuestion(routeText)) {
@@ -361,7 +360,7 @@ function isUnderspecifiedSkillsQuestion(
     return false;
   }
 
-  return !extractTechnologyName(remainingTopic);
+  return !plan.technology;
 }
 
 function createAgentSkillsRoute(plan: Pick<IRetrievalPlan, 'entity' | 'subject'>): IRetrievalRoute {

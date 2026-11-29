@@ -1385,7 +1385,7 @@ test('a Go stack question does not treat go-to language wording as Go evidence',
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Does ARG Software use Go?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Go' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Go', technology: 'Go', topic: 'technology' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1414,7 +1414,7 @@ test('unconfirmed technology questions do not borrow preferred-stack evidence', 
       config,
       readRepository: supabase.repository,
       answerProvider: createAnswerProvider(`Does ARG Software use ${technology}?`, {
-        plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: technology },
+        plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: technology, technology, topic: 'technology' },
       }),
       embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
       fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1440,7 +1440,7 @@ test('unconfirmed single-technology answers use adaptive wording deterministical
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Does ARG Software use Go?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Go' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Go', technology: 'Go', topic: 'technology' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1457,7 +1457,7 @@ test('industry questions use domain-adaptability wording instead of unsupported-
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('What maritime industry work does ARG Software support?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'maritime industry' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'maritime industry', topic: 'industry' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1475,7 +1475,7 @@ test('maritime autonomy questions are treated as industry-domain questions', asy
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('What maritime autonomy work does ARG Software support?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'maritime autonomy' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'maritime autonomy', topic: 'industry' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1492,7 +1492,7 @@ test('location questions mention public headquarters without exact street addres
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Does ARG Software have a physical site on Madeira?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'physical site Madeira' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'physical site Madeira', topic: 'location' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1517,7 +1517,7 @@ test('CRM questions use business-system wording instead of unsupported-stack wor
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Does ARG Software work with CRM integrations?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CRM integrations' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CRM integrations', topic: 'business_system' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1534,7 +1534,7 @@ test('custom CRM questions mention product architecture scope', async () => {
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Can ARG Software create a CRM?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'custom CRM' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'custom CRM', topic: 'business_system' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1551,7 +1551,7 @@ test('CMS questions use content-platform wording instead of unsupported-stack wo
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Does ARG Software support CMS?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CMS' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CMS', topic: 'business_system' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1568,7 +1568,7 @@ test('Strapi CRM questions clarify that Strapi is a CMS, not a CRM', async () =>
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Is Strapi a CRM?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Strapi CRM' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Strapi CRM', topic: 'business_system' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1585,7 +1585,7 @@ test('ERP questions use operations-system wording instead of unsupported-stack w
     config,
     readRepository: createSupabase({}).repository,
     answerProvider: createAnswerProvider('Can ARG Software build an ERP?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'ERP' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'ERP', topic: 'business_system' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1640,7 +1640,7 @@ test('technology support questions override editorial planner mistakes', async (
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('What is C#?', {
-      plan: { mode: 'editorial', entity: '', subject: 'C#' },
+      plan: { mode: 'editorial', entity: '', subject: 'C#', technology: 'C#', topic: 'technology' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1797,9 +1797,14 @@ test('compound exact technology questions keep all requested technologies and se
       'Does ARG Software use .net, angular, react, kubernettes or docker?',
       {
         plan: {
-          mode: 'direct_evidence',
-          entity: 'ARG Software',
-          subject: '.net, angular, react, kubernettes or docker',
+          questions: ['.NET', 'Angular', 'React', 'Kubernetes', 'Docker'].map(technology => ({
+            query: `Does ARG Software use ${technology}?`,
+            mode: 'direct_evidence' as const,
+            entity: 'ARG Software',
+            subject: technology,
+            technology,
+            topic: 'technology' as const,
+          })),
         },
       }
     ),
@@ -1843,7 +1848,7 @@ test('blog-only technology evidence supports knowledge without official project 
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Does ARG Software use Svelte?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Svelte' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'Svelte', technology: 'Svelte', topic: 'technology' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -1893,7 +1898,7 @@ test('company-level CQRS questions retrieve team and blog evidence without indiv
     config: { ...config, matchCount: 6 },
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Have ARG Software worked with CQRS?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CQRS' },
+      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'CQRS', topic: 'architecture' },
     }),
     embeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
@@ -2107,7 +2112,16 @@ test('.NET testing tools split into xUnit and NUnit evidence checks', async () =
     config,
     readRepository: supabase.repository,
     answerProvider: createAnswerProvider('Does ARG Software use xUnit or NUnit?', {
-      plan: { mode: 'direct_evidence', entity: 'ARG Software', subject: 'xUnit or NUnit' },
+      plan: {
+        questions: ['xUnit', 'NUnit'].map(technology => ({
+          query: `Does ARG Software use ${technology}?`,
+          mode: 'direct_evidence' as const,
+          entity: 'ARG Software',
+          subject: technology,
+          technology,
+          topic: 'technology' as const,
+        })),
+      },
       onGenerateAnswer(question) {
         answerQuestion = question;
       },
@@ -2761,11 +2775,13 @@ test('named-person and named-stack skill questions do not ask for skills clarifi
     mode: 'direct_evidence',
     entity: 'Rui',
     subject: 'Python',
+    technology: 'Python',
   });
   const angularRoute = resolveRetrievalRoute('Do you have Angular skills?', {
     mode: 'direct_evidence',
     entity: '',
     subject: 'Angular',
+    technology: 'Angular',
   });
 
   assert.equal(ruiRoute.requiresSkillsClarification, undefined);

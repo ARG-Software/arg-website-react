@@ -7,12 +7,22 @@ import type {
 } from '../../domain/conversation/questionintent.types.js';
 import type {
   RetrievalMode,
+  RetrievalTopic,
   IRetrievalPlan,
   IRetrievalQuestionPlan,
 } from '../../domain/routing/retrievalplan.types.js';
 
 const RAG_INTENT = 'rag_question';
 const RETRIEVAL_MODES: RetrievalMode[] = ['direct_evidence', 'editorial', 'article_discovery'];
+const RETRIEVAL_TOPICS: RetrievalTopic[] = [
+  'technology',
+  'architecture',
+  'engineering_practice',
+  'business_system',
+  'industry',
+  'location',
+  'other',
+];
 const QUESTION_INTENTS = ['small_talk', RAG_INTENT, 'unsupported', 'conversation_transform'];
 const QUESTION_PURPOSES: QuestionPurpose[] = [
   'general',
@@ -67,7 +77,14 @@ function parseConversationTransformTask(value: unknown): ConversationTransformTa
 }
 
 export function parseRetrievalPlan(content: string | undefined): IRetrievalPlan {
-  const fallback: IRetrievalPlan = { query: '', mode: 'direct_evidence', entity: '', subject: '' };
+  const fallback: IRetrievalPlan = {
+    query: '',
+    mode: 'direct_evidence',
+    entity: '',
+    subject: '',
+    technology: '',
+    topic: 'other',
+  };
 
   if (!content) {
     return fallback;
@@ -86,18 +103,7 @@ export function parseRetrievalPlan(content: string | undefined): IRetrievalPlan 
       };
     }
 
-    const mode = parseRetrievalMode(parsed.mode);
-
-    if (!mode) {
-      return fallback;
-    }
-
-    return {
-      query: typeof parsed.query === 'string' ? parsed.query.trim().slice(0, 1000) : '',
-      mode,
-      entity: typeof parsed.entity === 'string' ? parsed.entity.trim().slice(0, 160) : '',
-      subject: typeof parsed.subject === 'string' ? parsed.subject.trim().slice(0, 160) : '',
-    };
+    return parseRetrievalQuestionPlan(parsed) ?? fallback;
   } catch {
     return fallback;
   }
@@ -120,6 +126,11 @@ function parseRetrievalQuestionPlan(value: unknown): IRetrievalQuestionPlan | nu
     mode,
     entity: typeof parsed.entity === 'string' ? parsed.entity.trim().slice(0, 160) : '',
     subject: typeof parsed.subject === 'string' ? parsed.subject.trim().slice(0, 160) : '',
+    technology: typeof parsed.technology === 'string' ? parsed.technology.trim().slice(0, 60) : '',
+    topic:
+      typeof parsed.topic === 'string' && RETRIEVAL_TOPICS.includes(parsed.topic as RetrievalTopic)
+        ? (parsed.topic as RetrievalTopic)
+        : 'other',
   };
 }
 

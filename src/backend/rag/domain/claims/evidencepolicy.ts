@@ -1,26 +1,13 @@
 import type { IRetrievedContext } from '../sources/retrievedcontext.types.js';
 import type { IRetrievalRoute } from '../routing/retrievalroute.types.js';
 import { isCompanyEntity } from '../technologies/technologynames.js';
-import {
-  isExactTechnologySubject,
-  isTechnicalWritingSubject,
-  shouldUseBlogTechnologyEvidence,
-} from './technologyclaims.js';
 
 export function isCompanyOrTeamEntity(entity: string): boolean {
   return isCompanyEntity(entity) || /\b(?:company|team|studio|we|us|you|your)\b/iu.test(entity.trim());
 }
 
-export function shouldUseLexicalBlogTechnologyEvidence(
-  route: IRetrievalRoute,
-  person: unknown | null,
-  entitySource: unknown | null
-): boolean {
-  return shouldUseBlogTechnologyEvidence(route, person, entitySource) && isTechnicalWritingSubject(route.subject);
-}
-
 export function isTechnicalCapabilityRoute(route: IRetrievalRoute): boolean {
-  return route.kind === 'technology_quality' || isExactTechnologySubject(route.subject);
+  return route.kind === 'technology_quality' || Boolean(route.technology);
 }
 
 export function filterIndividualContextsForCompanyLevelQuestion(

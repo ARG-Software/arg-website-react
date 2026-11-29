@@ -1,4 +1,5 @@
 import type { IRetrievalItemResult } from '../../domain/routing/retrievalitems.js';
+import { isCompanyEntity } from '../../domain/technologies/technologynames.js';
 
 export function buildAnswerQuestion(
   originalQuestion: string,
@@ -20,7 +21,14 @@ export function buildAnswerQuestion(
 
   const parts = results
     .map((result, index) => {
-      const status = result.contexts.length > 0 ? 'context retrieved' : 'no context retrieved';
+      let status = result.contexts.length > 0 ? 'context retrieved' : 'no context retrieved';
+      const isCompanyTechnologyPart =
+        result.plan.topic === 'technology' &&
+        Boolean(result.plan.technology) &&
+        (!result.plan.entity.trim() || isCompanyEntity(result.plan.entity));
+      if (result.contexts.length === 0 && isCompanyTechnologyPart) {
+        status = `no context retrieved; ${result.plan.technology} is not part of our usual stack, so say that and that the stack is not a blocker`;
+      }
       return `${index + 1}. ${result.retrievalQuestion} (${status})`;
     })
     .join('\n');

@@ -4,12 +4,10 @@ import type { IRagChunkSearchRepository } from '../../ports/iragchunksearch.repo
 import { createContextFromMatchedChunk } from '../contextsmapper.js';
 import {
   AUTHORITATIVE_TECHNOLOGY_SOURCE_TYPES,
-  TECHNICAL_WRITING_SOURCE_TYPES,
   filterExactTechnologyEvidence,
   getTechnologySourcePriority,
-  isExactTechnologySubject,
 } from '../../../domain/claims/technologyclaims.js';
-import { getTechnologySearchTerms } from '../../../domain/technologies/technologynames.js';
+import { getTechnologySearchTerms } from '../../../domain/technologies/technologyevidence.js';
 
 export class ExactTechnologyEvidenceRetriever {
   constructor(
@@ -17,33 +15,15 @@ export class ExactTechnologyEvidenceRetriever {
     private readonly config: IRagConfig
   ) {}
 
-  async retrieveAuthoritativeEvidence(subject: string): Promise<IRetrievedContext[]> {
-    if (!isExactTechnologySubject(subject)) {
-      return [];
-    }
-
+  async retrieveAuthoritativeEvidence(technology: string): Promise<IRetrievedContext[]> {
     const contexts = await this.chunkSearchRepository.findChunksByText({
-      terms: getTechnologySearchTerms(subject),
+      terms: getTechnologySearchTerms(technology),
       matchCount: Math.max(this.config.matchCount * 4, 20),
       sourceTypes: AUTHORITATIVE_TECHNOLOGY_SOURCE_TYPES,
     }).then(chunks => chunks.map(chunk => createContextFromMatchedChunk(chunk, this.config.siteUrl)));
 
-    return filterExactTechnologyEvidence(contexts, subject)
+    return filterExactTechnologyEvidence(contexts, technology)
       .sort((left, right) => getTechnologySourcePriority(left.sourceType) - getTechnologySourcePriority(right.sourceType))
       .slice(0, this.config.matchCount);
-  }
-
-  async retrieveBlogEvidence(subject: string): Promise<IRetrievedContext[]> {
-    if (!isExactTechnologySubject(subject)) {
-      return [];
-    }
-
-    const contexts = await this.chunkSearchRepository.findChunksByText({
-      terms: getTechnologySearchTerms(subject),
-      matchCount: Math.max(this.config.matchCount * 2, 12),
-      sourceTypes: TECHNICAL_WRITING_SOURCE_TYPES,
-    }).then(chunks => chunks.map(chunk => createContextFromMatchedChunk(chunk, this.config.siteUrl)));
-
-    return filterExactTechnologyEvidence(contexts, subject).slice(0, 2);
   }
 }

@@ -69,6 +69,8 @@ export function createFakeAnswerProvider(
     mode: 'direct_evidence',
     entity: '',
     subject: '',
+    technology: '',
+    topic: 'other',
     ...plan,
   };
 
