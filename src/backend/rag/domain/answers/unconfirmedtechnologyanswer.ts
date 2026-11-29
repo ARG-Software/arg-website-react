@@ -12,7 +12,7 @@ export function createUnconfirmedTechnologyAnswer(
   const { plan } = results[0];
 
   if (plan.topic === 'location') {
-    return 'We are remote-first, with headquarters in Garajau, Caniço, Madeira, and Aldoar, Porto. For in-person meetings, exact addresses, or walk-ins, please book a meeting or email hello@arg.software so we can coordinate the right location.';
+    return 'We are a remote team based in Porto and Funchal, Portugal. If you need to meet in person, it is just a matter of scheduling it: email hello@arg.software, which is also the place for any more specific location details.';
   }
 
   if (plan.topic === 'industry') {

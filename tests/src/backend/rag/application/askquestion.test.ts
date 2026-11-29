@@ -1471,11 +1471,9 @@ test('location questions mention public headquarters without exact street addres
     fallbackEmbeddingProvider: createEmbeddingProvider(() => [[0.1, 0.2]]),
   });
 
-  assert.match(result.answer, /Garajau/u);
-  assert.match(result.answer, /Cani[cç]o/u);
-  assert.match(result.answer, /Aldoar/u);
-  assert.match(result.answer, /Porto/u);
-  assert.match(result.answer, /book a meeting|hello@arg\.software/u);
+  assert.match(result.answer, /Porto and Funchal/u);
+  assert.doesNotMatch(result.answer, /Garajau|Cani[cç]o|Aldoar/u);
+  assert.match(result.answer, /email hello@arg\.software/u);
   assert.doesNotMatch(result.answer, /Rua|Avenida|Av\.|street number/iu);
   assert.deepEqual(result.actions, [
     { type: 'gaspar_message' },

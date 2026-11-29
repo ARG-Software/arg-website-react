@@ -78,7 +78,7 @@ export const ASSISTANT_POLICY_CONTENT = {
   },
   companyLocations: {
     headquarters:
-      'ARG is remote-first, with headquarters in Garajau, Caniço, Madeira, and Aldoar, Porto. These are neighborhood/city-level public locations. Do not disclose exact street addresses. For exact address requests, walk-ins, or physical meeting details, direct visitors to book a meeting or email hello@arg.software so ARG can coordinate the right location.',
+      'ARG is a remote team based in Porto and Funchal, Portugal. Name the cities in that order and only at city level. Do not name neighborhoods, parishes, or street addresses. If the visitor needs to meet in person, say it is just a matter of scheduling it and point them to email hello@arg.software. Send any other more specific location request, such as an exact address, to the same email.',
   },
 } as const;
 
