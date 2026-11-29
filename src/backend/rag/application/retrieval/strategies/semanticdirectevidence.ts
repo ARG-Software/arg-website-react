@@ -26,8 +26,6 @@ import type { IRagSourceReadRepository, RagSourceRecord } from '../../ports/irag
 import { SemanticEmbeddingResolver, type ISemanticSearchInput } from '../embeddingresolver.js';
 import { retrieveContextsForOrigin } from '../semanticsearch.js';
 import { ExactTechnologyEvidenceRetriever } from './exacttechnology.js';
-import { isBroadPersonProfileSubject } from '../../../domain/claims/personprofileclaims.js';
-import { isProjectReferenceQuestion } from '../../../domain/claims/projectreferenceclaims.js';
 import { PersonProfileRetriever } from './personprofile.js';
 import { ProjectReferenceRetriever } from './projectreferences.js';
 import { createContextsFromFirstChunks } from '../contextsmapper.js';
@@ -53,12 +51,11 @@ export class DirectEvidenceRetrievalStrategy implements IRetrievalStrategy {
   }
 
   async retrieve({
-    retrievalQuestion,
     route,
     semanticSearch,
   }: IRetrievalStrategyInput): Promise<IRetrievedContext[]> {
-    if (isProjectReferenceQuestion(retrievalQuestion, route.subject)) {
-      return this.projectReferenceRetriever.retrieve(retrievalQuestion, route.subject);
+    if (route.category === 'top_projects') {
+      return this.projectReferenceRetriever.retrieve();
     }
 
     if (route.sourceKeys?.length && route.subject) {
@@ -69,7 +66,7 @@ export class DirectEvidenceRetrievalStrategy implements IRetrievalStrategy {
 
     const person = route.entity ? await this.personProfileRetriever.findPersonSource(route.entity) : null;
 
-    if (person && route.subject && isBroadPersonProfileSubject(route.subject)) {
+    if (person && route.subject && route.category === 'person_profile') {
       return this.personProfileRetriever.retrieveBroadProfileContexts(
         person,
         route.subject,

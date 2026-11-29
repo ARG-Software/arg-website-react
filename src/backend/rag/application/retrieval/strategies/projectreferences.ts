@@ -1,9 +1,6 @@
 import type { IRagConfig } from '../../config/irag.configuration.js';
 import type { IRetrievedContext } from '../../../domain/sources/retrievedcontext.types.js';
-import {
-  getReferenceRank,
-  getRequestedProjectCount,
-} from '../../../domain/claims/projectreferenceclaims.js';
+import { getReferenceRank } from '../../../domain/claims/projectreferenceclaims.js';
 import type { IRagChunkReadRepository } from '../../ports/iragchunk.repository.js';
 import type { IRagSourceReadRepository, RagSourceRecord } from '../../ports/iragsource.repository.js';
 import { createContextsFromFirstChunks } from '../contextsmapper.js';
@@ -15,7 +12,8 @@ export class ProjectReferenceRetriever {
     private readonly config: IRagConfig
   ) {}
 
-  async retrieve(question: string, subject: string): Promise<IRetrievedContext[]> {
+  // Every ranked project (a short curated list), in rank order; the answer picks how many to name.
+  async retrieve(): Promise<IRetrievedContext[]> {
     const sources = await this.sourceRepository.findPublicByTypes({
       sourceTypes: ['homepage', 'project'],
     });
@@ -25,8 +23,7 @@ export class ProjectReferenceRetriever {
     const projectSources = sources
       .filter(source => source.sourceType === 'project')
       .filter(hasReferenceRank)
-      .sort((left, right) => getReferenceRank(left.metadata) - getReferenceRank(right.metadata))
-      .slice(0, getRequestedProjectCount(`${subject} ${question}`, this.config.matchCount));
+      .sort((left, right) => getReferenceRank(left.metadata) - getReferenceRank(right.metadata));
     const selectedSources = [
       ...(homepageProjectsSource ? [homepageProjectsSource] : []),
       ...projectSources,

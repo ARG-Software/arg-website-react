@@ -1,6 +1,5 @@
 import type { EmbeddingIndex } from '../../domain/sources/ragsource.types.js';
 import type { IRoutedRetrievalItem } from '../../domain/routing/retrievalitems.js';
-import { isProjectReferenceQuestion } from '../../domain/claims/projectreferenceclaims.js';
 import { SemanticEmbeddingResolver } from '../retrieval/embeddingresolver.js';
 
 export class SemanticRetrievalEmbeddingPlanner {
@@ -51,10 +50,7 @@ function requiresSemanticEmbedding(item: IRoutedRetrievalItem): boolean {
     return false;
   }
 
-  if (
-    item.route.kind !== 'blog' &&
-    isProjectReferenceQuestion(item.retrievalQuestion, item.plan.subject)
-  ) {
+  if (item.route.kind !== 'blog' && item.plan.category === 'top_projects') {
     return false;
   }
 

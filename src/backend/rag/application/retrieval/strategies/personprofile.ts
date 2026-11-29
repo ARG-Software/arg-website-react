@@ -1,10 +1,6 @@
 import type { IRagConfig } from '../../config/irag.configuration.js';
 import type { IRetrievedContext } from '../../../domain/sources/retrievedcontext.types.js';
-import {
-  asksCompanyOrigin,
-  asksProfessionalBackground,
-  getPersonKey,
-} from '../../../domain/claims/personprofileclaims.js';
+import { getPersonKey } from '../../../domain/claims/personprofileclaims.js';
 import { normalizeName } from '../../../domain/shared/text.js';
 import { mergeComplementaryContexts } from '../../../domain/sources/contextmerge.js';
 import type { IRagChunkReadRepository } from '../../ports/iragchunk.repository.js';
@@ -44,15 +40,11 @@ export class PersonProfileRetriever {
     subject: string,
     semanticSearch?: ISemanticSearchInput
   ): Promise<IRetrievedContext[]> {
-    const sources = [person];
-    if (asksCompanyOrigin(subject)) {
-      const aboutSource = await this.findAboutSource();
-      if (aboutSource) {
-        sources.push(aboutSource);
-      }
-    }
-    if (asksProfessionalBackground(subject)) {
-      sources.push(...(await this.findPersonDocuments(person)));
+    // A broad profile reads the person's page, their documents, and the company story they belong to.
+    const sources = [person, ...(await this.findPersonDocuments(person))];
+    const aboutSource = await this.findAboutSource();
+    if (aboutSource) {
+      sources.push(aboutSource);
     }
     const uniqueProfileSources = uniqueSources(sources);
     const search = await this.embeddingResolver.resolveSearch(subject, semanticSearch);

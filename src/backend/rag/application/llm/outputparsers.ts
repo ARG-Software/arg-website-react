@@ -34,6 +34,8 @@ const RETRIEVAL_CATEGORIES: RetrievalCategory[] = [
   'agent_skills',
   'unclear_skills',
   'unresolved_person',
+  'top_projects',
+  'person_profile',
 ];
 const RETRIEVAL_TOPICS: RetrievalTopic[] = [
   'technology',

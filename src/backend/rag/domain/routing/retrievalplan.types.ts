@@ -27,7 +27,9 @@ export type RetrievalCategory =
   | 'careers'
   | 'agent_skills'
   | 'unclear_skills'
-  | 'unresolved_person';
+  | 'unresolved_person'
+  | 'top_projects'
+  | 'person_profile';
 
 export interface IRetrievalQuestionPlan {
   query: string;

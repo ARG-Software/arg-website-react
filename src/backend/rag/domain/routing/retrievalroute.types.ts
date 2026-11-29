@@ -1,5 +1,5 @@
 import type { RagSourceType } from '../sources/ragsource.types.js';
-import type { RetrievalTopic } from './retrievalplan.types.js';
+import type { RetrievalCategory, RetrievalTopic } from './retrievalplan.types.js';
 
 export type RetrievalRouteKind =
   | 'audit_offerings'
@@ -31,6 +31,7 @@ export interface IRetrievalRoute {
   subject: string;
   technology?: string;
   topic?: RetrievalTopic;
+  category?: RetrievalCategory;
   sourceKeys?: string[];
   forceFirstChunks?: boolean;
   blogKind?: BlogRouteKind;

@@ -39,6 +39,7 @@ export function createRoutedRetrievalItems(
         ...route,
         technology: item.technology,
         topic: item.topic,
+        category: item.category,
         ...(item.sourceKeys ? { sourceKeys: item.sourceKeys } : {}),
         ...(item.forceFirstChunks ? { forceFirstChunks: item.forceFirstChunks } : {}),
       },
