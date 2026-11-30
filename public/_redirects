@@ -80,6 +80,8 @@
 
 # Legacy URL redirects (prevents 404 from old article paths)
 
+/articles         /blog/         301
+/articles/        /blog/         301
 /articles/:slug   /blog/:slug/   301
 /articles/:slug/  /blog/:slug/   301
 /clients/*     /partners/       301
