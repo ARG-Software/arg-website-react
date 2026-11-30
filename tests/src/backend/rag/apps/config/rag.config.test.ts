@@ -39,6 +39,7 @@ test('loads RAG configuration from environment with defaults', () => {
       altchaCounterMax: 3000,
     });
     assert.deepEqual(config.getAskRateLimitConfig(), {
+      name: 'assistant-ask',
       perMinute: 6,
       perDay: 30,
       globalDaily: 500,

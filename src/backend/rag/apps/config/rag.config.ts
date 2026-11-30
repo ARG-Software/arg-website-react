@@ -6,7 +6,7 @@ import type {
   IRetrievalConfig,
   ISiteConfig,
 } from '../../application/config/irag.configuration.js';
-import type { IRateLimitConfig } from '../../../shared/security/ratelimit.js';
+import { DEFAULT_IP_LIMITS, type IRateLimitConfig } from '../../../shared/security/ratelimit.js';
 import type { AltchaSettings } from '../../../shared/security/altcha.js';
 
 const DEFAULT_ASK_RATE_LIMIT_SALT = 'arg-ask-rate-limit';
@@ -147,6 +147,7 @@ export class RagConfig implements IRagConfiguration {
 
   getAskRateLimitConfig(): IRateLimitConfig {
     return {
+      name: 'assistant-ask',
       perMinute: this.values.askRateLimitPerMinute,
       perDay: this.values.askRateLimitPerDay,
       globalDaily: this.values.askGlobalRateLimitPerDay,
@@ -180,8 +181,16 @@ export function readRagConfigValues(env: NodeJS.ProcessEnv): IRagConfig {
     altchaCost: getPositiveNumberEnv(env, 'ALTCHA_COST', 2_000),
     altchaCounterMin: getPositiveNumberEnv(env, 'ALTCHA_COUNTER_MIN', 1_000),
     altchaCounterMax: getPositiveNumberEnv(env, 'ALTCHA_COUNTER_MAX', 3_000),
-    askRateLimitPerMinute: getPositiveNumberEnv(env, 'RAG_ASK_RATE_LIMIT_PER_MINUTE', 6),
-    askRateLimitPerDay: getPositiveNumberEnv(env, 'RAG_ASK_RATE_LIMIT_PER_DAY', 30),
+    askRateLimitPerMinute: getPositiveNumberEnv(
+      env,
+      'RAG_ASK_RATE_LIMIT_PER_MINUTE',
+      DEFAULT_IP_LIMITS.perMinute
+    ),
+    askRateLimitPerDay: getPositiveNumberEnv(
+      env,
+      'RAG_ASK_RATE_LIMIT_PER_DAY',
+      DEFAULT_IP_LIMITS.perDay
+    ),
     askGlobalRateLimitPerDay: getPositiveNumberEnv(env, 'RAG_ASK_GLOBAL_RATE_LIMIT_PER_DAY', 500),
     askRateLimitSalt: env.RAG_ASK_RATE_LIMIT_SALT || DEFAULT_ASK_RATE_LIMIT_SALT,
   };

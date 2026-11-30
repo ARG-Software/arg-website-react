@@ -22,11 +22,12 @@ export class SupabaseRateLimitRepository implements IRateLimitRepository {
       return { allowed: true };
     }
 
-    const result = data as { allowed: boolean; retry_after_seconds: number };
+    const result = data as { allowed: boolean; retry_after_seconds: number; first_block?: boolean };
 
     return {
       allowed: result.allowed,
       retryAfterSeconds: result.allowed ? undefined : result.retry_after_seconds,
+      firstBlock: result.first_block,
     };
   }
 }

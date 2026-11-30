@@ -59,7 +59,7 @@ test('rate limits admin login attempts before auth', async () => {
 test('notifies when admin login rate limit is reached', async () => {
   const notifications: any[] = [];
   const controller = createTestController({
-    rateLimitResult: { allowed: false, retryAfterSeconds: 60, scope: 'minute' },
+    rateLimitResult: { allowed: false, retryAfterSeconds: 60, scope: 'minute', firstBlock: true },
     notificationProvider: {
       async send(message) {
         notifications.push(message);
@@ -79,6 +79,22 @@ test('notifies when admin login rate limit is reached', async () => {
   assert.deepEqual(notifications[0].fields.slice(3, 4), [
     { name: 'Retry after', value: '60s' },
   ]);
+});
+
+test('does not notify again for requests blocked after the first one', async () => {
+  let notified = false;
+  const controller = createTestController({
+    rateLimitResult: { allowed: false, retryAfterSeconds: 60, scope: 'minute', firstBlock: false },
+    notificationProvider: {
+      async send() {
+        notified = true;
+      },
+    },
+  });
+  const response = await controller.login(await createLoginRequest());
+
+  assert.equal(response.status, 429);
+  assert.equal(notified, false);
 });
 
 test('does not notify when admin login rate limit allows the request', async () => {

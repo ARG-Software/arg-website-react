@@ -1,6 +1,6 @@
 import { createAdminError } from '../../application/errors.js';
 import type { IAdminConfiguration } from '../../application/config/iadmin.configuration.js';
-import type { IRateLimitConfig } from '../../../shared/security/ratelimit.js';
+import { DEFAULT_IP_LIMITS, type IRateLimitConfig } from '../../../shared/security/ratelimit.js';
 import type { AltchaSettings } from '../../../shared/security/altcha.js';
 
 const DEFAULT_LOGIN_RATE_LIMIT_SALT = 'arg-admin-login-rate-limit';
@@ -23,11 +23,9 @@ export interface IAdminConfigValues {
   loginRateLimitSalt: string;
   visitLogRateLimitPerMinute: number;
   visitLogRateLimitPerDay: number;
-  visitLogGlobalRateLimitPerDay: number;
   visitLogRateLimitSalt: string;
   assistantConversationLogRateLimitPerMinute: number;
   assistantConversationLogRateLimitPerDay: number;
-  assistantConversationLogGlobalRateLimitPerDay: number;
   assistantConversationLogRateLimitSalt: string;
   altchaHmacKey: string;
   altchaCost: number;
@@ -138,6 +136,7 @@ export class AdminConfig implements IAdminConfiguration {
 
   getLoginRateLimitConfig(): IRateLimitConfig {
     return {
+      name: 'login',
       perMinute: this.values.loginRateLimitPerMinute,
       perDay: this.values.loginRateLimitPerDay,
       globalDaily: this.values.loginGlobalRateLimitPerDay,
@@ -147,18 +146,18 @@ export class AdminConfig implements IAdminConfiguration {
 
   getVisitLogRateLimitConfig(): IRateLimitConfig {
     return {
+      name: 'visit-log',
       perMinute: this.values.visitLogRateLimitPerMinute,
       perDay: this.values.visitLogRateLimitPerDay,
-      globalDaily: this.values.visitLogGlobalRateLimitPerDay,
       salt: this.values.visitLogRateLimitSalt,
     };
   }
 
   getAssistantConversationLogRateLimitConfig(): IRateLimitConfig {
     return {
+      name: 'conversation-log',
       perMinute: this.values.assistantConversationLogRateLimitPerMinute,
       perDay: this.values.assistantConversationLogRateLimitPerDay,
-      globalDaily: this.values.assistantConversationLogGlobalRateLimitPerDay,
       salt: this.values.assistantConversationLogRateLimitSalt,
     };
   }
@@ -196,36 +195,42 @@ export function readAdminConfigValues(env: NodeJS.ProcessEnv): IAdminConfigValue
     adminDatabaseServiceRoleKey: requiredEnv(env, 'ADMIN_DATABASE_SERVICE_ROLE_KEY'),
     adminSiteUrl: env.ADMIN_SITE_URL || env.URL || DEFAULT_ADMIN_SITE_URL,
     notificationWebhookUrl: env.NOTIFICATION_WEBHOOK_URL || '',
-    loginRateLimitPerMinute: getPositiveNumberEnv(env, 'ADMIN_LOGIN_RATE_LIMIT_PER_MINUTE', 6),
-    loginRateLimitPerDay: getPositiveNumberEnv(env, 'ADMIN_LOGIN_RATE_LIMIT_PER_DAY', 30),
+    loginRateLimitPerMinute: getPositiveNumberEnv(
+      env,
+      'ADMIN_LOGIN_RATE_LIMIT_PER_MINUTE',
+      DEFAULT_IP_LIMITS.perMinute
+    ),
+    loginRateLimitPerDay: getPositiveNumberEnv(
+      env,
+      'ADMIN_LOGIN_RATE_LIMIT_PER_DAY',
+      DEFAULT_IP_LIMITS.perDay
+    ),
     loginGlobalRateLimitPerDay: getPositiveNumberEnv(
       env,
       'ADMIN_LOGIN_GLOBAL_RATE_LIMIT_PER_DAY',
       500
     ),
     loginRateLimitSalt,
-    visitLogRateLimitPerMinute: getPositiveNumberEnv(env, 'VISIT_LOG_RATE_LIMIT_PER_MINUTE', 6),
-    visitLogRateLimitPerDay: getPositiveNumberEnv(env, 'VISIT_LOG_RATE_LIMIT_PER_DAY', 30),
-    visitLogGlobalRateLimitPerDay: getPositiveNumberEnv(
+    visitLogRateLimitPerMinute: getPositiveNumberEnv(
       env,
-      'VISIT_LOG_GLOBAL_RATE_LIMIT_PER_DAY',
-      500
+      'VISIT_LOG_RATE_LIMIT_PER_MINUTE',
+      DEFAULT_IP_LIMITS.perMinute
+    ),
+    visitLogRateLimitPerDay: getPositiveNumberEnv(
+      env,
+      'VISIT_LOG_RATE_LIMIT_PER_DAY',
+      DEFAULT_IP_LIMITS.perDay
     ),
     visitLogRateLimitSalt: env.VISIT_LOG_RATE_LIMIT_SALT || DEFAULT_VISIT_LOG_RATE_LIMIT_SALT,
     assistantConversationLogRateLimitPerMinute: getPositiveNumberEnv(
       env,
       'ASSISTANT_CONVERSATION_LOG_RATE_LIMIT_PER_MINUTE',
-      6
+      DEFAULT_IP_LIMITS.perMinute
     ),
     assistantConversationLogRateLimitPerDay: getPositiveNumberEnv(
       env,
       'ASSISTANT_CONVERSATION_LOG_RATE_LIMIT_PER_DAY',
-      30
-    ),
-    assistantConversationLogGlobalRateLimitPerDay: getPositiveNumberEnv(
-      env,
-      'ASSISTANT_CONVERSATION_LOG_GLOBAL_RATE_LIMIT_PER_DAY',
-      500
+      DEFAULT_IP_LIMITS.perDay
     ),
     assistantConversationLogRateLimitSalt:
       env.ASSISTANT_CONVERSATION_LOG_RATE_LIMIT_SALT ||

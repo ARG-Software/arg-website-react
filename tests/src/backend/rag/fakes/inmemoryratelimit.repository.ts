@@ -18,7 +18,11 @@ export class InMemoryRateLimitRepository implements IRateLimitRepository {
     entry.count += 1;
 
     if (entry.count > limit) {
-      return { allowed: false, retryAfterSeconds: entry.windowStart + windowSeconds - now };
+      return {
+        allowed: false,
+        retryAfterSeconds: entry.windowStart + windowSeconds - now,
+        firstBlock: entry.count === limit + 1,
+      };
     }
 
     return { allowed: true };

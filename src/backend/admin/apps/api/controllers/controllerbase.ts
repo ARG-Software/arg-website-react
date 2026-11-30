@@ -39,6 +39,7 @@ export class ControllerBase extends ApiControllerBase {
     const error = createAdminError(429, 'rate_limited', 'Too many requests. Please try again later.');
     error.limitScope = result.scope;
     error.retryAfterSeconds = result.retryAfterSeconds;
+    error.firstBlock = result.firstBlock;
 
     return error;
   }

@@ -27,8 +27,10 @@ export class AuthController extends ControllerBase {
     try {
       await this.checkRateLimit(request, this.auth.loginRateLimiter);
     } catch (error) {
-      const rateLimitError = error as { code?: string };
-      if (rateLimitError.code === 'rate_limited') await this.notifyLoginRateLimit(request, error);
+      const rateLimitError = error as { code?: string; firstBlock?: boolean };
+      if (rateLimitError.code === 'rate_limited' && rateLimitError.firstBlock) {
+        await this.notifyLoginRateLimit(request, error);
+      }
 
       throw error;
     }

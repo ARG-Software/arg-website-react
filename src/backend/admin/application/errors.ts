@@ -3,6 +3,7 @@ export class AdminApplicationError extends Error {
   code: string;
   limitScope?: string;
   retryAfterSeconds?: number;
+  firstBlock?: boolean;
 
   constructor(statusCode, code, message) {
     super(message);

@@ -9,6 +9,8 @@ export interface IRateLimitResult {
   allowed: boolean;
   retryAfterSeconds?: number;
   scope?: RateLimitScope;
+  // True only for the first request over the limit, so alerts fire once per block.
+  firstBlock?: boolean;
 }
 
 export interface IRateLimiter {
@@ -19,10 +21,16 @@ export interface IRateLimitRepository {
   hit(bucket: string, windowSeconds: number, limit: number): Promise<IRateLimitResult>;
 }
 
+// Per-IP limits shared by the public write endpoints unless an env variable overrides them.
+export const DEFAULT_IP_LIMITS = { perMinute: 6, perDay: 30 };
+
 export interface IRateLimitConfig {
+  // The endpoint the limiter protects. Its global bucket is its own, so endpoints sharing a table never block each other.
+  name: string;
   perMinute: number;
   perDay: number;
-  globalDaily: number;
+  // Daily cap across all IPs, only for endpoints with a real daily budget.
+  globalDaily?: number;
   salt: string;
 }
 
@@ -33,27 +41,31 @@ export class RateLimiter implements IRateLimiter {
   ) {}
 
   async check(ip: string): Promise<IRateLimitResult> {
-    const ipHash = hashIp(ip, this.config.salt);
-    const checks = [
+    const { name, perMinute, perDay, globalDaily, salt } = this.config;
+    const ipHash = hashIp(ip, salt);
+    const checks: { bucket: string; windowSeconds: number; limit: number; scope: RateLimitScope }[] = [
       {
-        bucket: getMinuteBucket(ipHash),
+        bucket: getMinuteBucket(name, ipHash),
         windowSeconds: MINUTE_SECONDS,
-        limit: this.config.perMinute,
-        scope: 'minute' as const,
+        limit: perMinute,
+        scope: 'minute',
       },
       {
-        bucket: getDayBucket(ipHash),
+        bucket: getDayBucket(name, ipHash),
         windowSeconds: DAY_SECONDS,
-        limit: this.config.perDay,
-        scope: 'day' as const,
-      },
-      {
-        bucket: getGlobalDayBucket(),
-        windowSeconds: DAY_SECONDS,
-        limit: this.config.globalDaily,
-        scope: 'global_day' as const,
+        limit: perDay,
+        scope: 'day',
       },
     ];
+
+    if (globalDaily) {
+      checks.push({
+        bucket: getGlobalDayBucket(name),
+        windowSeconds: DAY_SECONDS,
+        limit: globalDaily,
+        scope: 'global_day',
+      });
+    }
 
     for (const check of checks) {
       const result = await this.repository.hit(check.bucket, check.windowSeconds, check.limit);
@@ -71,17 +83,17 @@ export function hashIp(ip: string, salt: string): string {
   return createHash('sha256').update(`${ip}|${salt}`).digest('hex').slice(0, 16);
 }
 
-export function getMinuteBucket(ipHash: string): string {
+export function getMinuteBucket(name: string, ipHash: string): string {
   const minute = Math.floor(Date.now() / (MINUTE_SECONDS * 1000));
-  return `ip:${ipHash}:m:${minute}`;
+  return `ip:${name}:${ipHash}:m:${minute}`;
 }
 
-export function getDayBucket(ipHash: string): string {
+export function getDayBucket(name: string, ipHash: string): string {
   const day = Math.floor(Date.now() / (DAY_SECONDS * 1000));
-  return `ip:${ipHash}:d:${day}`;
+  return `ip:${name}:${ipHash}:d:${day}`;
 }
 
-export function getGlobalDayBucket(): string {
+export function getGlobalDayBucket(name: string): string {
   const day = Math.floor(Date.now() / (DAY_SECONDS * 1000));
-  return `global:d:${day}`;
+  return `global:${name}:d:${day}`;
 }

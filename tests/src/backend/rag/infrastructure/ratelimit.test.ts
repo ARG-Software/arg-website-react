@@ -13,6 +13,7 @@ import { InMemoryRateLimitRepository } from '../fakes/inmemoryratelimit.reposito
 
 function createConfig(overrides: Partial<IRateLimitConfig> = {}): IRateLimitConfig {
   return {
+    name: 'test',
     perMinute: 3,
     perDay: 10,
     globalDaily: 50,
@@ -75,6 +76,60 @@ test('global daily limit is shared across IPs', async () => {
   assert.equal(result.scope, 'global_day');
 });
 
+test('endpoints sharing a repository keep separate global daily limits', async () => {
+  const repository = new InMemoryRateLimitRepository();
+  const limits = { globalDaily: 2, perMinute: 100, perDay: 100 };
+  const visitLog = new RateLimiter(repository, createConfig({ ...limits, name: 'visit-log' }));
+  const login = new RateLimiter(repository, createConfig({ ...limits, name: 'login' }));
+
+  await visitLog.check('10.0.0.1');
+  await visitLog.check('10.0.0.2');
+  const blockedVisitLog = await visitLog.check('10.0.0.3');
+  const result = await login.check('10.0.0.4');
+
+  assert.equal(blockedVisitLog.allowed, false);
+  assert.equal(result.allowed, true);
+});
+
+test('endpoints sharing a repository and salt keep separate per-IP limits', async () => {
+  const repository = new InMemoryRateLimitRepository();
+  const limits = { perMinute: 1, perDay: 100, salt: 'same-salt' };
+  const visitLog = new RateLimiter(repository, createConfig({ ...limits, name: 'visit-log' }));
+  const login = new RateLimiter(repository, createConfig({ ...limits, name: 'login' }));
+
+  await visitLog.check('10.0.0.1');
+  const blockedVisitLog = await visitLog.check('10.0.0.1');
+  const result = await login.check('10.0.0.1');
+
+  assert.equal(blockedVisitLog.allowed, false);
+  assert.equal(result.allowed, true);
+});
+
+test('an endpoint without a global daily limit is only limited per IP', async () => {
+  const limiter = new RateLimiter(
+    new InMemoryRateLimitRepository(),
+    createConfig({ globalDaily: undefined, perMinute: 100, perDay: 100 })
+  );
+
+  for (let index = 0; index < 60; index += 1) {
+    await limiter.check(`10.0.0.${index}`);
+  }
+  const result = await limiter.check('10.0.1.1');
+
+  assert.equal(result.allowed, true);
+});
+
+test('only the first request over a limit is marked as the first block', async () => {
+  const limiter = new RateLimiter(new InMemoryRateLimitRepository(), createConfig({ perMinute: 1 }));
+
+  await limiter.check('10.0.0.1');
+  const firstBlocked = await limiter.check('10.0.0.1');
+  const secondBlocked = await limiter.check('10.0.0.1');
+
+  assert.equal(firstBlocked.firstBlock, true);
+  assert.equal(secondBlocked.firstBlock, false);
+});
+
 test('different IPs have independent per-minute limits', async () => {
   const limiter = new RateLimiter(
     new InMemoryRateLimitRepository(),
@@ -103,14 +158,14 @@ test('hashIp produces consistent hashes', () => {
 });
 
 test('bucket names include time windows', () => {
-  const bucket1 = getMinuteBucket('abc');
-  const bucket2 = getDayBucket('abc');
-  const bucket3 = getGlobalDayBucket();
+  const bucket1 = getMinuteBucket('login', 'abc');
+  const bucket2 = getDayBucket('login', 'abc');
+  const bucket3 = getGlobalDayBucket('login');
 
-  assert.ok(bucket1.includes('abc'));
+  assert.ok(bucket1.startsWith('ip:login:abc'));
   assert.ok(bucket1.includes(':m:'));
   assert.ok(bucket2.includes(':d:'));
-  assert.ok(bucket3.startsWith('global:'));
+  assert.ok(bucket3.startsWith('global:login:d:'));
 });
 
 test('in-memory store resets expired windows', async () => {

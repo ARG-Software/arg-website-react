@@ -51,6 +51,8 @@ Read before editing `src/backend/admin/`, `src/backend/maintenance/`, `src/backe
 - Protected admin controller methods should authenticate first with `this.authenticateUser(request)`, then parse body/query, then call business use cases.
 - Non-auth business use cases should not perform authorization. Auth/session use cases may still use `UserAccessPolicy` because authentication and session validation are their purpose.
 - Public write endpoints are rate-limited at controller level: `POST /api/admin/login`, `POST /api/visit-log`, `POST /api/admin/assistant-conversation-log`, and `POST /api/assistant/ask`.
+- Each endpoint has its own limiter `name`, and every bucket key (per-IP and global) includes it, so one endpoint never fills another's even with the same salt. All use the per-IP `DEFAULT_IP_LIMITS` (6/min, 30/day) unless an env variable overrides them. Only login (500/day, distributed guessing) and Gaspar ask (500/day, AI cost) set `globalDaily`, a cap across all IPs; leave it out for endpoints with no daily budget, or busy traffic can block them.
+- The login rate-limit alert fires only on the first blocked request (`firstBlock` from `hit_admin_rate_limit`), not on every blocked request.
 - `POST /api/admin/assistant-conversation-log` is public despite the `/api/admin/...` path; do not require an admin session for assistant conversation saves.
 - `netlify/functions/admin.js` handles admin feature endpoints. Keep route-specific deployment adapters only when Netlify config needs to differ, such as `assistant-conversation-log.js`, `visit-log.js`, and scheduled maintenance functions.
 - Recent verification passed: `npm run test:backend`, `npm run typecheck:backend`, `npm run lint:backend`, and `npm run test:netlify`.
