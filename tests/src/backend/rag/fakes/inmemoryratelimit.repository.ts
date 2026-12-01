@@ -1,30 +1,11 @@
-import type {
-  IRateLimitRepository,
-  IRateLimitResult,
-} from '../../../../../src/backend/shared/security/ratelimit.js';
+import type { IRateLimitRepository } from '../../../../../src/backend/shared/security/ratelimit.js';
 
 export class InMemoryRateLimitRepository implements IRateLimitRepository {
-  private readonly buckets = new Map<string, { count: number; windowStart: number }>();
+  private readonly counts = new Map<string, number>();
 
-  async hit(bucket: string, windowSeconds: number, limit: number): Promise<IRateLimitResult> {
-    const now = Math.floor(Date.now() / 1000);
-    const entry = this.buckets.get(bucket);
-
-    if (!entry || entry.windowStart + windowSeconds <= now) {
-      this.buckets.set(bucket, { count: 1, windowStart: now });
-      return { allowed: true };
-    }
-
-    entry.count += 1;
-
-    if (entry.count > limit) {
-      return {
-        allowed: false,
-        retryAfterSeconds: entry.windowStart + windowSeconds - now,
-        firstBlock: entry.count === limit + 1,
-      };
-    }
-
-    return { allowed: true };
+  async hit(bucket: string): Promise<number> {
+    const count = (this.counts.get(bucket) ?? 0) + 1;
+    this.counts.set(bucket, count);
+    return count;
   }
 }

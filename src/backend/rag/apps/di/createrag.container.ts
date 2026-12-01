@@ -86,7 +86,7 @@ export function createRagContainer({ config = RagConfig.load() }: IRagContainerO
     security: {
       altchaSettings: config.getAltchaSettings(),
       askRateLimiter: new RateLimiter(
-        new SupabaseRateLimitRepository(supabase, 'hit_rag_rate_limit', logger),
+        new SupabaseRateLimitRepository(supabase, 'rag_rate_limit_hits', logger),
         getCachedRateLimitConfig()
       ),
     },

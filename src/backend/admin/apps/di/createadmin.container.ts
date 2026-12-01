@@ -86,7 +86,7 @@ export function createAdminContainer() {
   const socialCoverStorage = new SupabaseSocialCoverProvider(serviceClient, logger);
   const adminRateLimitRepository = new SupabaseRateLimitRepository(
     serviceClient,
-    'hit_admin_rate_limit',
+    'admin_rate_limit_hits',
     logger
   );
   const csvParser = new OutreachCsvParser();

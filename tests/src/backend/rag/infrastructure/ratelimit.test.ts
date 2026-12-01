@@ -168,12 +168,14 @@ test('bucket names include time windows', () => {
   assert.ok(bucket3.startsWith('global:login:d:'));
 });
 
-test('in-memory store resets expired windows', async () => {
+test('a request blocked per IP does not count toward the global limit', async () => {
   const repository = new InMemoryRateLimitRepository();
+  const limiter = new RateLimiter(repository, createConfig({ perMinute: 1, perDay: 100, globalDaily: 2 }));
 
-  const first = await repository.hit('test-bucket', 60, 1);
-  assert.equal(first.allowed, true);
+  await limiter.check('10.0.0.1');
+  await limiter.check('10.0.0.1');
+  await limiter.check('10.0.0.1');
+  const result = await limiter.check('10.0.0.2');
 
-  const second = await repository.hit('test-bucket', 60, 1);
-  assert.equal(second.allowed, false);
+  assert.equal(result.allowed, true);
 });

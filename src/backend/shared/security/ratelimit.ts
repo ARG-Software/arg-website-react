@@ -18,7 +18,8 @@ export interface IRateLimiter {
 }
 
 export interface IRateLimitRepository {
-  hit(bucket: string, windowSeconds: number, limit: number): Promise<IRateLimitResult>;
+  // Records one request in the bucket and returns how many the bucket now holds.
+  hit(bucket: string): Promise<number>;
 }
 
 // Per-IP limits shared by the public write endpoints unless an env variable overrides them.
@@ -67,11 +68,18 @@ export class RateLimiter implements IRateLimiter {
       });
     }
 
+    // One check at a time, so a request blocked per IP never reaches the global count.
     for (const check of checks) {
-      const result = await this.repository.hit(check.bucket, check.windowSeconds, check.limit);
+      const count = await this.repository.hit(check.bucket);
 
-      if (!result.allowed) {
-        return { ...result, scope: check.scope };
+      if (count > check.limit) {
+        const nowSeconds = Math.floor(Date.now() / 1000);
+        return {
+          allowed: false,
+          retryAfterSeconds: check.windowSeconds - (nowSeconds % check.windowSeconds),
+          scope: check.scope,
+          firstBlock: count === check.limit + 1,
+        };
       }
     }
 
