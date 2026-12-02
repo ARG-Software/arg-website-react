@@ -82,10 +82,10 @@ export const STATIC_PAGES = [
     priority: '0.8',
     changefreq: 'monthly',
     description:
-      'Open-source SKILL.md agent skills for Claude Code, Cursor, OpenCode and GitHub Copilot: Angular, .NET, Nx, React Native, MCP, code review, security and DevOps.',
+      'Open-source SKILL.md agent skills for Claude Code, Cursor, OpenCode and Copilot: Angular, .NET, React Native, MCP, code review, security, DevOps and app stores.',
     paragraphs: [
       "These are ARG's working habits, written down for AI coding tools — how we design, review, and ship — so the assistant follows the same standard we use on client work.",
-      'Skills cover browser extensions, Angular, Nx monorepos, .NET, React Native, MCP servers, web quality audits, code review, security audits, and DevOps setup.',
+      'Skills cover browser extensions, Angular, Nx monorepos, .NET, React Native, MCP servers, web quality audits, code review, security audits, DevOps setup, and App Store and Google Play submission.',
       'Install with npx skills add ARG-Software/arg-agent-skills. Available for Claude Code, Cursor, Codex, OpenCode, and GitHub Copilot.',
     ],
   },
