@@ -93,6 +93,24 @@
       "usedWhen": "The skill applies when scaffolding or extending a React Native or Expo app, adding a screen, use case, native module or device API, choosing state management, fixing dropped frames, slow lists, re-renders, slow startup or large bundles, or setting up tests, CI and builds."
     },
     {
+      "slug": "arg-app-store-submission",
+      "title": "ARG App Store Submission",
+      "seoTitle": "App Store Submission Skill for Claude Code, Cursor, OpenCode and Copilot",
+      "seoDescription": "Open-source SKILL.md for App Store and Google Play submission: preflight, listing, review notes and rejections, for Claude Code, Cursor, OpenCode and Copilot.",
+      "category": "Mobile",
+      "summary": "A procedure for getting an iOS, macOS or Android app through App Store and Google Play review, from the preflight check to the reply to a rejection. Every finding cites the store rule and the fix, and whatever could not be observed is reported as unknown rather than passed.",
+      "tags": ["App Store", "Google Play", "Store review"],
+      "installCommand": "npx skills add ARG-Software/arg-agent-skills --skill arg-app-store-submission",
+      "does": [
+        "It identifies the platforms, the framework and the app type, then scans the source, the configuration and the manifests for the rules a static read can detect: SDK and target API floors, the privacy manifest, App Tracking Transparency, Sign in with Apple, account deletion, in-app purchases and subscriptions, Play Billing, native library alignment, permissions and hidden features. Every match is read in context before it becomes a finding, and a value the scan cannot resolve is reported as unknown.",
+        "It checks the listing for the field limits and the mistakes that get metadata rejected, then reads by hand what a script cannot: that the screenshots show this build, and that the privacy manifest, the App Privacy answers, the Data safety form and the privacy policy agree with one inventory of what the app and its SDKs really do. It writes the review notes with the demo account, the external services and every feature flag that gates a user-facing feature.",
+        "A scan proves that a flow exists, not that it works, so the flows a reviewer taps are walked on a device with the demo account: sign-up and account deletion, purchases and Restore Purchases, Sign in with Apple, the permission prompts and the AI consent screen. The report gives every finding a severity, the store rule cited, where it was observed, the fix and how to verify it, and whatever could not be observed is marked unknown rather than passed.",
+        "It adds a store preflight job to CI next to the verify job, and after a rejection it reads the exact guideline cited, reproduces the problem on a device, fixes the root cause on a branch with a failing test first and drafts the reply with the evidence. It never uploads a build, submits for review, replies to the store or changes store settings without the user: each step is shown first and runs only on a yes."
+      ],
+      "body": "The other ARG skills tell a coding agent how to build an app. This one gets it through the stores. The procedure is ARG's own, built from the apps we have taken through the App Store and Google Play, and every rule in it is written against the App Store Review Guidelines and the Google Play policies, with a dated requirement confirmed on the official page before it decides a verdict. The ARG base runs through it: an unknown is never a pass, a fix starts with a failing test on its own branch, and nothing reaches a store without the user. It works alongside the stack skill the app already uses, such as ARG React Native, whose layer rules apply to every fix.",
+      "usedWhen": "The skill applies when preparing an App Store or Google Play submission, running a preflight before a release, answering an App Store or Google Play rejection, drafting a Resolution Center or Play Console reply, filling in the Data safety form or the App Privacy declarations, writing review notes or setting up a demo account, checking a target API or SDK deadline, or gating CI on store compliance."
+    },
+    {
       "slug": "arg-web-audit",
       "title": "ARG Web Audit",
       "seoTitle": "Website Audit Skill for Claude Code, Cursor, OpenCode and Copilot",

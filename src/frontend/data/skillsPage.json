@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Agent Skills for Claude Code, Cursor, OpenCode and Copilot",
-    "description": "Open-source SKILL.md agent skills for Claude Code, Cursor, OpenCode and GitHub Copilot: Angular, .NET, Nx, React Native, MCP, code review, security and DevOps."
+    "description": "Open-source SKILL.md agent skills for Claude Code, Cursor, OpenCode and Copilot: Angular, .NET, React Native, MCP, code review, security, DevOps and app stores."
   },
   "hero": {
     "title": ["The skills we use", "to ship production work."],
