@@ -15,7 +15,7 @@
         "Business rules live in their own layers, and browser APIs (tabs, storage, scripting, messaging, network events) stay behind small adapters. Supporting a new browser means writing one thin adapter class, not rewriting the extension.",
         "Every layer rule is an architecture test that runs in CI. A shortcut such as a UI component calling a browser API directly fails the build before it reaches the main branch.",
         "Reusable helpers live in one dependency-free library folder, so logic is never copied between files. Configuration, timeouts and limits live in one config module instead of being scattered across the code.",
-        "Work follows the ARG workflow: one branch per feature or fix, a reviewed pull request with a Conventional Commit title, CI before merge, and automatic versioned releases with generated changelogs."
+        "Work follows the ARG workflow: one branch per feature or fix, a reviewed pull request with a Conventional Commit title, CI before merge, and automatic versioned releases with generated changelogs. Before a release, it offers mutation testing on the changed code."
       ],
       "body": "This skill is the playbook behind ARG Architect, our production Manifest V3 extension. ARG Architect audits websites for security, performance and AI readiness, and runs a multilingual AI model entirely in the browser without sending data to a server. The same structure, tests and release process that keep that codebase maintainable are packaged here, so your coding agent applies them from the first commit.",
       "usedWhen": "The skill applies when starting or scaffolding a new extension, adding a feature or fixing a bug, calling a browser API, adding support for another browser, running AI on the device, reviewing layer boundaries, setting up CI, environment variables and releases, or preparing a branch and pull request."
@@ -48,7 +48,7 @@
       "tags": ["Nx", "NestJS", "Microservices"],
       "installCommand": "npx skills add ARG-Software/arg-agent-skills --skill arg-nx-monorepo",
       "does": [
-        "Each service covers one business area and owns its own data and database schema. No service reads another service's tables, so services can change and deploy independently.",
+        "Each service covers one business area and owns its own data and database schema. No service reads another service's tables, so services can change and deploy independently. Business rules stay in the services, not in stored procedures or triggers.",
         "Domain, application and infrastructure code live in separate Nx libraries with tags. Nx enforces which library may import which, so architectural boundaries are checked on every build.",
         "Services communicate through asynchronous messages on Kafka or RabbitMQ with versioned contracts. An outbox guarantees that no message is lost when a write succeeds, and consumers are safe to run twice.",
         "Commands and queries are separated and return explicit Result types. CI uses nx affected to build and test only what changed, and every deployable app gets its own Docker image and version."
@@ -69,7 +69,7 @@
         "The solution is split into Domain, Application, Infrastructure and API projects, and architecture tests (NetArchTest) fail the build when a dependency points the wrong way.",
         "Entities and value objects hold the business rules and return explicit Result values instead of throwing exceptions. Failures map to consistent HTTP ProblemDetails responses at the API edge.",
         "Each feature is one command or query with its own handler and validator (vertical slices). Domain events go through a transactional outbox, so an event is never lost and never published for a failed transaction.",
-        "Integration and functional tests run against real databases in containers with Testcontainers, and CI, Docker images, secrets and versioned releases follow the ARG workflow."
+        "Integration and functional tests run against real databases in containers with Testcontainers. Business rules stay in C#, never in stored procedures, so the database can be replaced without porting logic. CI, Docker images, secrets and versioned releases follow the ARG workflow."
       ],
       "body": "This skill is distilled from ARG's .NET reference solution, a booking platform built with domain-driven design, CQRS, an outbox, Keycloak authentication and Testcontainers. Three things in the original had aged: it targeted .NET 8, it relied on MediatR, which is now commercially licensed, and it serialized the outbox in an unsafe way. The skill fixes all three, targets the current LTS and asks you which mediator option to use.",
       "usedWhen": "The skill applies when scaffolding or extending a .NET solution, adding an entity, value object, domain event, command, query, handler, repository or endpoint, configuring EF Core, authentication, caching or health checks, writing unit, architecture or integration tests, or setting up CI and Docker."
@@ -121,7 +121,7 @@
       "installCommand": "npx skills add ARG-Software/arg-agent-skills --skill arg-code-review",
       "does": [
         "The review detects the stack and applies the matching ARG skill's rules when that skill is installed, and the shared ARG rules otherwise. It works for Angular, .NET, React Native, Nx, browser extensions, MCP servers and more.",
-        "It checks what reviews often miss: layer boundaries, missing architecture tests, copied helpers, magic numbers, missing tests, leaked secrets, outdated documentation and unmarked breaking changes.",
+        "It checks what reviews often miss: layer boundaries, use cases calling other use cases, business logic in stored procedures, missing architecture tests, copied helpers, magic numbers, missing tests, leaked secrets, outdated documentation and unmarked breaking changes.",
         "Every finding is verified against the code before it is reported. Findings are ranked by severity, labelled blocking, suggestion or question, and each one gives the file, the line and a concrete fix.",
         "The review never approves or merges. It posts comments on the pull request only when you ask, and on later rounds it reports which earlier findings were resolved."
       ],

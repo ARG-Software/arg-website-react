@@ -11,8 +11,8 @@ title: Skills That Check the Work: Code Review, Security Audit, Web Audit, and D
 subtitle: Part 3 - Open-source agent skills for AI code review, source-code security audits, website audits, and DevOps setup, with evidence behind every finding.
 intro: Part 3 - Open-source agent skills for AI code review, source-code security audits, website audits, and DevOps setup, with evidence behind every finding.
 date: November 15, 2026
-dateModified: November 15, 2026
-reviewedOn: November 15, 2026
+dateModified: December 2, 2026
+reviewedOn: December 2, 2026
 readTime: 10 min read
 collection: agent-skills
 collectionTitle: Skills We Give Our Coding Agents
@@ -37,7 +37,7 @@ So the four skills here share one rule: **no finding without proof**. Every prob
 
 **What the skill makes the agent do.** It reviews pull requests, branches, and changes in any language or framework. It works out what the project uses and applies the matching ARG skill's rules if that skill is installed, or the shared ARG rules if not. So it works for Angular, .NET, React Native, Nx, browser extensions, MCP servers, and more.
 
-It looks for what reviews usually miss: code reaching across layers, missing tests, copied helpers, unexplained numbers in the code, leaked passwords and keys, out-of-date docs, and changes that break other code without saying so. Every finding is checked against the code before it's reported, ranked by how serious it is, labeled **blocking**, **suggestion**, or **question**, and comes with a file, a line, and a concrete fix.
+It looks for what reviews usually miss: code reaching across layers, use cases calling other use cases, business logic hidden in stored procedures, missing tests, copied helpers, unexplained numbers in the code, leaked passwords and keys, out-of-date docs, and changes that break other code without saying so. Every finding is checked against the code before it's reported, ranked by how serious it is, labeled **blocking**, **suggestion**, or **question**, and comes with a file, a line, and a concrete fix.
 
 It never approves or merges anything. It only posts comments on the pull request when you ask, and on the next round it tells you which earlier findings were fixed.
 

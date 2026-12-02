@@ -11,8 +11,8 @@ title: Teaching Coding Agents Our Back End: .NET, Nx, and MCP Skills
 subtitle: Part 1 - Open-source Claude Code skills for .NET, Nx monorepos, and MCP servers. What a SKILL.md is, how agents load it, and the rules each skill enforces.
 intro: Part 1 - Open-source Claude Code skills for .NET, Nx monorepos, and MCP servers. What a SKILL.md is, how agents load it, and the rules each skill enforces.
 date: November 8, 2026
-dateModified: November 8, 2026
-reviewedOn: November 8, 2026
+dateModified: December 2, 2026
+reviewedOn: December 2, 2026
 readTime: 10 min read
 collection: agent-skills
 collectionTitle: Skills We Give Our Coding Agents
@@ -57,6 +57,15 @@ So every skill follows two rules:
 
 - **Every rule needs a check.** Where we can, a rule is backed by something that fails the build, like an automated test or a lint rule. An agent can misread a sentence. It can't argue with a failing build.
 - **The same workflow everywhere.** Each change gets its own branch, a reviewed pull request with a standard title, automated checks (CI) before merging, and numbered releases. So the agent's work arrives looking like a teammate's.
+
+## Rules every skill shares
+
+On top of each stack's own rules, every skill carries the same base. A few of those rules come straight from watching agents get things wrong:
+
+- **Business logic stays in the app, not in the database.** No stored procedures, triggers, or database functions holding business rules. Logic in the database ties you to one database engine. Move from a relational database to a document one, and you'd have to rewrite that logic too. A stored procedure is a last resort, and the agent has to ask you first, after checking whether fixing the schema, an index, or the query would solve the problem instead.
+- **A use case never calls another use case.** Shared logic moves into the business rules, and flows that span several actions are chained at the edge or through events. Otherwise one action quietly runs a second transaction, a second permission check, and a second set of side effects.
+- **Names are written out in full.** `pendingBookings`, not `pb`; `(booking) => booking.isActive`, not `(x) => x.isActive`. Code should read like a sentence.
+- **Tests go where the decisions are.** Trivial code, like a getter or a mapper that copies fields, is covered by the tests of the behaviour that uses it instead of tests of its own. Regular expressions, business rules, calculations, parsing, shared helpers, and bug fixes always get their own tests. Before a release goes to production, the agent offers to run mutation testing on what changed. Mutation testing makes small changes to the code to check that some test fails, so it shows which tests run code without actually checking it.
 
 ## ARG .NET: business rules in one place, on the latest .NET
 
@@ -116,7 +125,7 @@ Full details: [ARG MCP Server skill](/skills/arg-mcp-server/).
 
 ## What the three have in common
 
-Look past the different tools, and it's the same idea each time. Business rules live in their own place. A tool checks the boundaries, not someone's memory. Messages about saved changes go through an outbox. Tests use real databases where it matters. And every change goes through the same branch, review, and release steps.
+Look past the different tools, and it's the same idea each time. Business rules live in their own place. A tool checks the boundaries, not someone's memory. Messages about saved changes go through an outbox. Tests use real databases where it matters, and business rules never move into it. And every change goes through the same branch, review, and release steps.
 
 That's the whole point. An agent with these skills doesn't just write code that works. It writes code that fits in with the rest, which is what keeps a system easy to change a year from now.
 
