@@ -77,16 +77,16 @@
     },
     {
       "name": "DevHunt",
-      "icon": "rocket",
+      "icon": "devhunt",
       "label": "Featured on DevHunt",
       "about": "DevHunt is a launch platform for developer tools, where the community votes on new tools. ARG Architect was featured there.",
       "href": "https://devhunt.org/tool/arg-software"
     },
     {
       "name": "Twelve Tools",
-      "icon": "rocket",
+      "icon": "twelvetools",
       "label": "Featured on Twelve Tools",
       "about": "Twelve Tools is a directory of new software tools. ARG Architect is featured there.",
-      "href": "https://twelve.tools"
+      "href": "https://twelve.tools/arg-software"
     }
   ]}

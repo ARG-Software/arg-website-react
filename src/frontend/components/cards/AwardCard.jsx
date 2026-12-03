@@ -1,8 +1,15 @@
+import { DevHuntIcon } from '@ui/icons/DevHuntIcon.jsx';
 import { ProductHuntIcon } from '@ui/icons/ProductHuntIcon.jsx';
 import { RocketIcon } from '@ui/icons/RocketIcon.jsx';
+import { TwelveToolsIcon } from '@ui/icons/TwelveToolsIcon.jsx';
 import { trackOutbound } from '@services/analytics';
 
-const ICONS = { producthunt: ProductHuntIcon, rocket: RocketIcon };
+const ICONS = {
+  devhunt: DevHuntIcon,
+  producthunt: ProductHuntIcon,
+  rocket: RocketIcon,
+  twelvetools: TwelveToolsIcon,
+};
 
 /**
  * Award pill: the platform's icon, its name over what it gave us, and an arrow out. The whole pill
