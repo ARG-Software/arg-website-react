@@ -22,8 +22,14 @@ export function loadProjectLinks() {
   return _projectLinksCache;
 }
 
+// Launch award links, so they are in the HTML for platforms that check for a backlink
+function loadAwardLinks() {
+  const siteLinks = JSON.parse(fs.readFileSync(path.resolve('src/frontend/data/siteLinks.json'), 'utf-8'));
+  return (siteLinks.awards ?? []).map(award => ({ href: award.href, label: award.label }));
+}
+
 export function getHomepageExtraLinks() {
-  return [...loadProjectLinks(), ...LEGAL_LINKS];
+  return [...loadProjectLinks(), ...loadAwardLinks(), ...LEGAL_LINKS];
 }
 
 export function getProjectExtraLinks() {

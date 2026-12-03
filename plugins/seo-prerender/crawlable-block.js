@@ -7,7 +7,7 @@ export function buildCrawlableBlock(
 ) {
   const allLinks = [...NAV_LINKS, ...extraLinks];
   const navHtml = allLinks
-    .map(l => `<a href="${l.href}">${escapeHtml(l.label)}</a>`)
+    .map(l => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`)
     .join('\n    ');
   const descHtml = description ? `\n  <p>${escapeHtml(description)}</p>` : '';
   const subHtml = subtitle ? `\n  <p>${escapeHtml(subtitle)}</p>` : '';
