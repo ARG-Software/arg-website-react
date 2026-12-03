@@ -3,7 +3,7 @@ import path from 'node:path';
 import { flattenJsonToText } from '../extractors/flattenjson.js';
 import { createSource } from '../../../application/ingestion/source.factory.js';
 import { HOMEPAGE_SECTION_SCOPES } from '../../../application/config/sourcecatalog.config.js';
-import type { ISiteLinksJson } from '../sitedata.types.js';
+import type { ISiteLinksJson, ISkillsJson } from '../sitedata.types.js';
 import type { IInlineJsonManifestEntry, IJsonManifestEntry } from '../sourcemanifest.types.js';
 import type { IRagSource } from '../../../domain/sources/ragsource.types.js';
 import { readJsonFile, resolveRoot } from './loaderfiles.js';
@@ -33,10 +33,16 @@ export async function loadJsonSource(filePath: string, options: IJsonManifestEnt
   const json = await readJsonFile(filePath);
   const sourceJson = options.dataKey ? (json as Record<string, unknown>)[options.dataKey] : json;
   const rootIgnore = options.dataKey ? (json as Record<string, unknown>).ragIgnore : [];
-  const content =
-    sourceKey === 'site-links'
-      ? formatSiteLinksSource(sourceJson as ISiteLinksJson, options.label)
-      : flattenJsonToText(sourceJson, options.label, rootIgnore);
+  let content: string;
+  let chunks: string[] | undefined;
+  if (sourceKey === 'site-links') {
+    content = formatSiteLinksSource(sourceJson as ISiteLinksJson, options.label);
+  } else if (sourceKey === 'agent-skills') {
+    chunks = formatAgentSkillChunks(sourceJson as ISkillsJson);
+    content = chunks.join('\n\n');
+  } else {
+    content = flattenJsonToText(sourceJson, options.label, rootIgnore);
+  }
 
   return createSource({
     sourceType: options.sourceType,
@@ -50,7 +56,25 @@ export async function loadJsonSource(filePath: string, options: IJsonManifestEnt
       ...(options.dataKey ? { data_key: options.dataKey } : {}),
     },
     content,
+    chunks,
   });
+}
+
+// The skills route reads only the first chunk, so it holds the whole catalog.
+function formatAgentSkillChunks(skills: ISkillsJson): string[] {
+  const catalog = [
+    `ARG publishes ${skills.skills.length} agent skills: installable SKILL.md playbooks for coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot). Repository: ${skills.repository}`,
+    ...skills.skills.map(
+      skill =>
+        `- ${skill.slug} (${skill.category}; ${skill.tags.join(', ')}): ${skill.summary} Install: ${skill.installCommand}`
+    ),
+  ].join('\n');
+
+  const details = skills.skills.map(skill =>
+    [`Agent skill ${skill.slug} (${skill.title}), category ${skill.category}.`, skill.summary, ...skill.does].join('\n')
+  );
+
+  return [catalog, ...details];
 }
 
 export function loadInlineJsonSource(rootDir: string, options: IInlineJsonManifestEntry): IRagSource {

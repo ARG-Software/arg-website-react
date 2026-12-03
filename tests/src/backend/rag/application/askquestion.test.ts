@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { EmbeddingQuotaExceededError } from '../../../../../src/backend/rag/application/ports/providererrors.js';
@@ -511,6 +512,27 @@ test('site-links RAG source exposes Gaspar messaging and one general email', asy
   assert.match(siteLinks.content, /send a message through Gaspar/u);
   assert.match(siteLinks.content, /hello@arg\.software/u);
   assert.doesNotMatch(siteLinks.content, /info@arg\.software/u);
+});
+
+test('agent-skills first chunk lists every published skill', async () => {
+  const sources = await loadFirstPartySources(process.cwd(), {
+    all: false,
+    force: false,
+    fallbackOnly: false,
+    sourceKeys: ['agent-skills'],
+    filePaths: [],
+    urls: [],
+  });
+  const agentSkills = sources.find(item => item.sourceKey === 'agent-skills');
+  const skills = JSON.parse(await readFile('src/frontend/data/skills.json', 'utf8')) as {
+    skills: Array<{ slug: string }>;
+  };
+
+  assert.ok(agentSkills?.chunks);
+  assert.equal(agentSkills.chunks.length, skills.skills.length + 1);
+  for (const skill of skills.skills) {
+    assert.match(agentSkills.chunks[0], new RegExp(`- ${skill.slug} \\(`, 'u'));
+  }
 });
 
 test('featured open-source projects load from their dedicated source', async () => {

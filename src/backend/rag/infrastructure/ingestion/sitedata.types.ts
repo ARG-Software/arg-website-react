@@ -109,6 +109,19 @@ export interface IJobsJson {
   hiringSteps: IJobsTitledBody[];
 }
 
+export interface ISkillsJson {
+  repository: string;
+  skills: Array<{
+    slug: string;
+    title: string;
+    category: string;
+    summary: string;
+    tags: string[];
+    installCommand: string;
+    does: string[];
+  }>;
+}
+
 export interface ISiteLinksJson {
   calendar?: {
     project?: string;
