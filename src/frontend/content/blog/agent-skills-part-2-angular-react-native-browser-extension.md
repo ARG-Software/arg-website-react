@@ -11,7 +11,7 @@ title: Frontend Skills That Keep Agents on Our Patterns: Angular, React Native, 
 subtitle: Part 2 - Open-source agent skills for Angular with NgRx, React Native with Expo, and Manifest V3 browser extensions for Claude Code, Cursor, Codex, and Copilot.
 intro: Part 2 - Open-source agent skills for Angular with NgRx, React Native with Expo, and Manifest V3 browser extensions for Claude Code, Cursor, Codex, and Copilot.
 date: November 12, 2026
-dateModified: November 12, 2026
+dateModified: December 3, 2026
 reviewedOn: November 12, 2026
 readTime: 9 min read
 collection: agent-skills
@@ -66,6 +66,8 @@ npx skills add ARG-Software/arg-agent-skills --skill arg-react-native
 ```
 
 Full details: [ARG React Native skill](/skills/arg-react-native/).
+
+**Getting through store review.** When the app is ready to ship, a second mobile skill, ARG App Store Submission, takes it through App Store and Google Play review. It checks the source, the configuration and the store listing against the store rules, walks on a device the flows a reviewer will tap, and after a rejection fixes the root cause and drafts the reply. It never uploads, submits or replies without you. Full details: [ARG App Store Submission skill](/skills/arg-app-store-submission/).
 
 ## ARG Browser Extension: Manifest V3 that survives hundreds of features
 

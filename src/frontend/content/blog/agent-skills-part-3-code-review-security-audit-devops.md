@@ -11,7 +11,7 @@ title: Skills That Check the Work: Code Review, Security Audit, Web Audit, and D
 subtitle: Part 3 - Open-source agent skills for AI code review, source-code security audits, website audits, and DevOps setup, with evidence behind every finding.
 intro: Part 3 - Open-source agent skills for AI code review, source-code security audits, website audits, and DevOps setup, with evidence behind every finding.
 date: November 15, 2026
-dateModified: December 2, 2026
+dateModified: December 3, 2026
 reviewedOn: December 2, 2026
 readTime: 10 min read
 collection: agent-skills
@@ -128,11 +128,11 @@ Full details: [ARG DevOps Setup skill](/skills/arg-devops-setup/).
 
 ## The full picture
 
-Across the three parts, the ten skills form one loop. The build skills from Parts 1 and 2 tell the agent how to make a change. DevOps Setup makes sure the project can take that change safely. Code Review and Security Audit check the pull request before it's merged. Web Audit checks what actually reached your users.
+Across the three parts, the eleven skills form one loop. The build skills from Parts 1 and 2 tell the agent how to make a change. DevOps Setup makes sure the project can take that change safely. Code Review and Security Audit check the pull request before it's merged. Web Audit checks what actually reached your users, and for a mobile app, App Store Submission gets the release through store review.
 
 Every step relies on proof, not opinion, and every step leaves the final call to a person. That's the standard we hold our own engineers to, and it's the one we want our agents to follow. If you want a person to look at your system the same way, that's what our [architecture review](/audit/architecture-review/) is for.
 
-All ten skills are open source, MIT-licensed, and installable with one command:
+All eleven skills are open source, MIT-licensed, and installable with one command:
 
 ```bash
 npx skills add ARG-Software/arg-agent-skills
