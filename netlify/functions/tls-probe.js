@@ -1,5 +1,8 @@
-import { config, createTlsProbeApi } from '../../src/backend/tlsprobe/apps/api/api.ts';
+import { createTlsProbeApi } from '../../src/backend/tlsprobe/apps/api/api.ts';
 
-export { config };
+export const config = {
+  path: '/api/tls-probe',
+  method: ['GET', 'OPTIONS'],
+};
 
 export default createTlsProbeApi();

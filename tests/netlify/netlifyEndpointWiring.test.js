@@ -174,6 +174,7 @@ test('public redirects expose function endpoints before the 404 fallback', () =>
     '/api/architect-releases  /.netlify/functions/architect-releases  200',
     '/api/admin/architect-releases /.netlify/functions/admin          200',
     '/api/admin/architect-releases/sync /.netlify/functions/admin     200',
+    '/api/tls-probe           /.netlify/functions/tls-probe           200',
     '/mcp                     /.netlify/functions/mcp                 200',
   ]) {
     const redirectIndex = redirects.indexOf(redirect);
@@ -207,6 +208,7 @@ test('netlify functions do not reference removed implementation folders or old c
     'functions/maintenance-keep-database-alive.js',
     'functions/social-posts.js',
     'functions/architect-releases.js',
+    'functions/tls-probe.js',
     'functions/maintenance-sync-social-posts.js',
   ];
 

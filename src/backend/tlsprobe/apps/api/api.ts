@@ -19,11 +19,6 @@ const CACHE_CONTROL = 'public, max-age=300';
 // Also reports failures to build the container itself.
 const logger = new ConsoleLogger();
 
-export const config = {
-  path: '/api/tls-probe',
-  method: ['GET', 'OPTIONS'],
-};
-
 export function createTlsProbeApi(getContainer: () => TlsProbeContainer = getTlsProbeContainer) {
   return (request: Request) =>
     runWithLogContext(createRequestLogContext('tls-probe', request, new URL(request.url).pathname), () =>
