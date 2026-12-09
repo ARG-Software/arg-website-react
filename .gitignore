@@ -166,3 +166,6 @@ src/backend/rag/.rag_private/
 
 # Local assets and exports (videos, Medium HTML, audit CSVs)
 external/
+
+# OpenAEO audit working files
+aeo/

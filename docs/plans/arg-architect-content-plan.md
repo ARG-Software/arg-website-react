@@ -16,7 +16,7 @@ One site per post. Each famous name gets its own search entry, and the series gi
 
 | # | Site | Slug |
 |---|---|---|
-| 1 | chatgpt.com / openai.com | `openai-website-audit` |
+| 1 | chatgpt.com | `chatgpt-website-audit` |
 | 2 | instagram.com | `instagram-website-audit` |
 | 3 | whatsapp.com | `whatsapp-website-audit` |
 | 4 | x.com | `x-website-audit` |
@@ -32,7 +32,7 @@ One site per post. Each famous name gets its own search entry, and the series gi
 
 ### How each audit is made
 
-1. José runs Arg Architect on the site's public homepage (logged out, desktop, a clean browser profile) and sends the report and screenshots.
+1. José runs Arg Architect on the site's homepage (desktop, a clean browser profile; logged in or out as the method box states — ChatGPT is audited logged in, the view real users get) and sends the report and screenshots. Before anything is published, remove personal data: account name, avatar, chat titles, cookie and token values.
 2. Record the date and the extension version. Results are a snapshot of that day.
 3. Claude writes the post from the report. Nothing in the post goes beyond what the report shows.
 
@@ -85,12 +85,12 @@ Only the apps are compared: purpose, checks, setup, privacy and when to use each
 
 ## Schedule
 
-One post a week. Two audits, then one comparison: audit, audit, comparison. Start with `openai-website-audit`, then `instagram-website-audit`, then `arg-architect-vs-lighthouse`.
+One post a week. Two audits, then one comparison: audit, audit, comparison. Start with `chatgpt-website-audit`, then `instagram-website-audit`, then `arg-architect-vs-lighthouse`.
 
 ## Tracker
 
 | Post | Status | Published |
 |---|---|---|
-| openai-website-audit | waiting for the audit report | |
+| chatgpt-website-audit | waiting for the audit report (logged in) | |
 | instagram-website-audit | waiting for the audit report | |
 | arg-architect-vs-lighthouse | ready to outline | |
