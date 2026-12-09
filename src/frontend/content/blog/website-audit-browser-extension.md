@@ -11,7 +11,7 @@ title: Meet Arg Architect: Check Any Website's Security, Speed, and AI Readiness
 subtitle: A browser extension that audits security, performance, efficiency, accessibility, and AI readiness in about two minutes. No account needed, and your data never leaves your device.
 intro: A browser extension that audits security, performance, efficiency, accessibility, and AI readiness in about two minutes. No account needed, and your data never leaves your device.
 date: October 19, 2026
-dateModified: October 28, 2026
+dateModified: December 9, 2026
 readTime: 4 min read
 featured: true
 image: /images/blog/website-audit-browser-extension/website-audit-browser-extension-header.webp
@@ -83,7 +83,7 @@ While building Arg Architect, we made three decisions that mattered to us.
 
 **1. Your data stays yours.**
 
-Your audit results stay in your browser, on your device. Even the small inference model used for part of the analysis runs locally. Two optional external lookups are disabled unless you give permission.
+Your audit results stay in your browser, on your device. Even the small inference model used for part of the analysis runs locally. Three optional external lookups are disabled unless you give permission.
 
 **2. It respects your privacy.**
 
@@ -155,7 +155,7 @@ If it helps make your website a little faster, safer, or easier to use, we're ha
 
 - **Is Arg Architect free?** Yes. It is a free browser extension and needs no account.
 - **What does the website audit check?** Security, performance, efficiency, accessibility, and AI readiness, plus page structure, file sizes, and dependence on external services.
-- **Does my data leave my device?** No. Audit results stay in your browser, and the small inference model used for part of the analysis runs locally. Two optional external lookups stay disabled unless you allow them.
+- **Does my data leave my device?** No. Audit results stay in your browser, and the small inference model used for part of the analysis runs locally. Three optional external lookups stay disabled unless you allow them.
 - **Which browsers are supported?** Chrome, Edge, Brave, and Opera through the Chrome Web Store, and Firefox through Firefox Add-ons.
 
 ## Now we're curious about your website

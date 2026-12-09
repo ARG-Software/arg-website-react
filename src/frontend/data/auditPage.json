@@ -49,7 +49,7 @@
       {
         "id": "security",
         "title": "Security",
-        "text": "Shows how well the page protects its visitors from the attacks a browser can actually observe: injected scripts, clickjacking, downgraded connections and leaked data. It checks the security headers the server sends, how cookies and tokens are handled, and whether API calls or client libraries expose known weaknesses. Findings are grouped by the attack each defence is meant to stop, so you can see what is unprotected and why it matters.",
+        "text": "Shows how well the page protects its visitors from the attacks a browser can actually observe: injected scripts, clickjacking, downgraded connections and leaked data. It checks the security headers the server sends, how cookies and tokens are handled, whether pinned third-party files carry integrity hashes, what the server discloses about its software, and whether API calls or client libraries expose known weaknesses. With the optional TLS lookup on, it also checks post-quantum key exchange, legacy TLS versions and the certificate chain. Findings are grouped by the attack each defence is meant to stop, so you can see what is unprotected and why it matters.",
         "metrics": [
           "Content Security Policy",
           "HSTS",
@@ -63,7 +63,11 @@
           "Sensitive data exposure",
           "Referrer and permissions policy",
           "Cookie security",
-          "Client library vulnerabilities"
+          "Client library vulnerabilities",
+          "Subresource integrity",
+          "Server software",
+          "Target blank protection",
+          "Post-quantum TLS (optional)"
         ],
         "image": "/images/audit/screens/architect-security.webp",
         "alt": "ARG Architect Security report for arg.software",
@@ -92,12 +96,14 @@
       {
         "id": "architecture",
         "title": "Architecture",
-        "text": "Shows what the page depends on to work and how those pieces are connected, as far as a browser can see. It maps the third-party services, API origins and redirect chains behind the page and flags where they add risk or weight to the critical path. The technology stack is reported as a neutral profile for context and is never scored.",
+        "text": "Shows what the page depends on to work and how those pieces are connected, as far as a browser can see. It maps the third-party services, API origins and redirect chains behind the page, flags where they add risk or weight to the critical path, and lists the script errors and failed requests the page produced while it was measured. The technology stack is reported as a neutral profile for context and is never scored.",
         "metrics": [
           "Third-party dependency pressure",
           "Third-party critical CSS",
           "Runtime API origins",
           "Dependency redirect hops",
+          "Script errors",
+          "Failed requests",
           "Consent behaviour (report-only)",
           "Technology profile"
         ],
@@ -143,7 +149,7 @@
       {
         "id": "accessibility",
         "title": "Accessibility",
-        "text": "Shows whether the page's structure lets a screen reader make sense of it and move around it. It checks the building blocks assistive technology relies on: alt text, form labels, accessible names, headings, landmarks, document language and iframe titles. It is a structural audit and does not replace keyboard, contrast or assistive-technology testing.",
+        "text": "Shows whether the page's structure lets a screen reader make sense of it and move around it. It checks the building blocks assistive technology relies on: alt text, form labels, accessible names, headings, landmarks, document language and iframe titles. It also resizes the audit window to phone and tablet sizes to check that the layout fits, touch targets are large enough and text stays legible. It is a structural audit and does not replace keyboard, contrast or assistive-technology testing.",
         "metrics": [
           "Image alt text",
           "Form labels",
@@ -153,6 +159,9 @@
           "Landmarks",
           "Document language",
           "Mobile viewport",
+          "Mobile layout fit",
+          "Touch target size",
+          "Legible text size",
           "Tabindex",
           "Duplicate IDs",
           "Iframe titles"
@@ -164,7 +173,7 @@
       {
         "id": "ai",
         "title": "AI Readiness",
-        "text": "Shows whether AI systems can find, read and cite the page. It checks that search and user-fetch crawlers can reach the site, whether training and scraper bots are fenced off to match the published policy, whether the site publishes instructions and discovery files for agents such as llms.txt, and whether the content is structured clearly enough to be extracted and quoted accurately. The aim is to see how the page is likely to be represented when someone asks an assistant about it.",
+        "text": "Shows whether AI systems can find, read and cite the page. It checks that search and user-fetch crawlers can reach the site, whether training and scraper bots are fenced off to match the published policy, and groups those agents in the report as search and answer agents, model training, and bulk scrapers. It also checks whether the site publishes instructions and discovery files for agents such as llms.txt, and whether the content is structured clearly enough to be extracted and quoted accurately. The aim is to see how the page is likely to be represented when someone asks an assistant about it.",
         "metrics": [
           "AI discoverability",
           "Bot access control",
@@ -233,8 +242,8 @@
       "title": "See an audit run",
       "text": "A short walkthrough: start an audit, read the score, and open a finding.",
       "cover": "/images/audit/architect-video-cover.webp",
-      "duration": "1:20",
-      "uploadDate": "2026-10-13T00:00:00+00:00",
+      "duration": "0:59",
+      "uploadDate": "2026-12-09T00:00:00+00:00",
       "label": "ARG Architect video",
       "watchLabel": "Watch on YouTube"
     },
@@ -243,7 +252,7 @@
       "items": [
         {
           "title": "Findings you can act on",
-          "text": "Every failing check explains the problem, names exactly what fails (the header, the file, the element, the library and its advisories), and recommends a fix. Copy any finding as a ticket draft for your issue tracker."
+          "text": "Every failing check explains the problem, names what fails, and recommends a fix. The popup shows a few of the failing items (the header, the file, the element, the library and its advisories); export the report as PDF, Markdown, or JSON for the full list. Copy any finding as a ticket draft for your issue tracker - the draft includes the stored evidence, not only what the popup shows."
         },
         {
           "title": "Export the report",
@@ -276,7 +285,7 @@
         },
         {
           "label": "Off by default",
-          "text": "Optional lookups that send a hostname to a DNS service (CDN detection, AI discovery) are off by default."
+          "text": "Optional lookups that send a hostname out (CDN detection and AI discovery to a DNS service, the TLS check to ARG's own server) are off by default."
         }
       ]
     }

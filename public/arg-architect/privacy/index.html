@@ -104,7 +104,7 @@
         <li><strong>Developer:</strong> Arg Software</li>
         <li><strong>Contact:</strong> <a href="mailto:dev@arg.software">dev@arg.software</a></li>
         <li><strong>Website:</strong> <a href="https://arg.software">https://arg.software</a></li>
-        <li><strong>Effective date:</strong> 3 November 2026</li>
+        <li><strong>Effective date:</strong> 9 December 2026</li>
       </ul>
 
       <p>
@@ -214,6 +214,13 @@
               </td>
             </tr>
             <tr>
+              <td>External TLS lookup (optional)</td>
+              <td>The hostname of the audited site only</td>
+              <td>
+                Only when you enable "External TLS lookup". Sent over HTTPS to ARG's own server (<code>arg.software/api/tls-probe</code>), which connects to that hostname on port 443 to read its TLS configuration and certificate chain. The server does not store the hostname; your IP address appears in short-lived server logs, and a salted hash of it is kept for two days for rate limiting.
+              </td>
+            </tr>
+            <tr>
               <td>Audited site's public files</td>
               <td>
                 Normal HTTPS requests for the audited site's own <code>/robots.txt</code>,
@@ -226,7 +233,7 @@
         </table>
       </div>
       <p>
-        Both external lookups are off by default and clearly labeled in Settings. The semantic AI
+        All external lookups are off by default and clearly labeled in Settings. The semantic AI
         model ships inside the extension and is never downloaded.
       </p>
       <p>
