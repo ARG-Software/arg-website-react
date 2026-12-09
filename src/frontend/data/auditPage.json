@@ -238,14 +238,12 @@
     "privacy": "Free, and nothing is tracked",
     "video": {
       "src": "/videos/arg-architect.mp4",
-      "youtubeUrl": "https://youtu.be/US4nJu6lXvU",
       "title": "See an audit run",
       "text": "A short walkthrough: start an audit, read the score, and open a finding.",
       "cover": "/images/audit/architect-video-cover.webp",
       "duration": "0:59",
       "uploadDate": "2026-12-09T00:00:00+00:00",
-      "label": "ARG Architect video",
-      "watchLabel": "Watch on YouTube"
+      "label": "ARG Architect video"
     },
     "checks": {
       "title": "What you can do with it",

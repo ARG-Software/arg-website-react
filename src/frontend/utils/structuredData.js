@@ -235,7 +235,7 @@ export function buildGlobalSchemas() {
   return [buildOrganizationSchema(), buildWebsiteSchema()];
 }
 
-// `video` is a page video from the JSON data: `src`, `duration` as "m:ss", `uploadDate`, optional `youtubeUrl`.
+// `video` is a page video from the JSON data: `src`, `duration` as "m:ss", `uploadDate`.
 export function buildVideoSchema(video, { name, description, thumbnail, path }) {
   const [minutes, seconds] = video.duration.split(':').map(Number);
 
@@ -249,7 +249,6 @@ export function buildVideoSchema(video, { name, description, thumbnail, path }) 
     uploadDate: video.uploadDate,
     duration: `PT${minutes}M${seconds}S`,
     contentUrl: absoluteUrl(video.src),
-    sameAs: video.youtubeUrl,
     publisher: { '@id': ORGANIZATION_ID },
   };
 }

@@ -183,4 +183,4 @@ Try Arg Architect for free:
 - **Chrome, Edge, Brave & Opera:** [https://chromewebstore.google.com/detail/arg-architect/bijelgdokpgmffnddemjblgdocnbogid](https://chromewebstore.google.com/detail/arg-architect/bijelgdokpgmffnddemjblgdocnbogid)
 - **Firefox:** [https://addons.mozilla.org/addon/arg-architect/](https://addons.mozilla.org/addon/arg-architect/)
 
-Prefer to watch it first? See a complete audit: [https://youtube.com/watch?v=US4nJu6lXvU](https://youtube.com/watch?v=US4nJu6lXvU)
+Prefer to watch it first? [See a complete audit in our walkthrough video](/audit/#video).

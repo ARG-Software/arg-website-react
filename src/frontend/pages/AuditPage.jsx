@@ -284,23 +284,12 @@ export default function AuditPage() {
               </div>
             </section>
 
-            <section className="au-section padding-section-large background-color-white">
+            <section id="video" className="au-section padding-section-large background-color-white">
               <div className="container padding-global au-inner">
                 <div className="au-video-block">
                   <div data-animate-order="1">
                     <h3>{video.title}</h3>
                     <p>{video.text}</p>
-                    <a
-                      href={video.youtubeUrl}
-                      className="au-kicker au-video-link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() =>
-                        trackOutbound(video.youtubeUrl, video.watchLabel, 'audit_video')
-                      }
-                    >
-                      {video.watchLabel}
-                    </a>
                   </div>
                   <video
                     className="au-video"
