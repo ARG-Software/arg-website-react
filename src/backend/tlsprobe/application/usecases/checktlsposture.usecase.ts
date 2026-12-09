@@ -1,7 +1,7 @@
 import { isIP } from 'node:net';
 
 import { TlsProbeError } from '../errors.js';
-import type { ITlsCertificate, ITlsPosture, ITlsPostureProbe } from '../ports/itlsposture.probe.js';
+import type { ITlsCertificate, ITlsPosture, ITlsPostureProvider } from '../ports/itlsposture.provider.js';
 
 const HOSTNAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/u;
 const INTERNAL_SUFFIXES = ['.local', '.internal', '.localhost'];
@@ -14,7 +14,7 @@ export interface ITlsPostureReport {
 }
 
 export class CheckTlsPostureUseCase {
-  constructor(private readonly probe: ITlsPostureProbe) {}
+  constructor(private readonly probe: ITlsPostureProvider) {}
 
   async execute(domain: string): Promise<ITlsPostureReport> {
     const hostname = this.normalizeHostname(domain);

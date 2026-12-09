@@ -4,7 +4,7 @@ import { SupabaseRateLimitRepository } from '../../../shared/infrastructure/repo
 import { ConsoleLogger } from '../../../shared/logger/console.logger.js';
 import { RateLimiter } from '../../../shared/security/ratelimit.js';
 import { CheckTlsPostureUseCase } from '../../application/usecases/checktlsposture.usecase.js';
-import { NodeTlsPostureProbe } from '../../infrastructure/tls/nodetlsposture.probe.js';
+import { NodeTlsPostureProvider } from '../../infrastructure/tls/nodetlsposture.provider.js';
 import { TlsProbeConfig } from '../config/tlsprobe.config.js';
 
 export function createTlsProbeContainer() {
@@ -15,7 +15,7 @@ export function createTlsProbeContainer() {
   });
 
   return {
-    checkTlsPostureUseCase: new CheckTlsPostureUseCase(new NodeTlsPostureProbe()),
+    checkTlsPostureUseCase: new CheckTlsPostureUseCase(new NodeTlsPostureProvider()),
     // Shares the admin hits table: bucket names carry the limiter name, so endpoints never count each other.
     rateLimiter: new RateLimiter(
       new SupabaseRateLimitRepository(serviceClient, 'admin_rate_limit_hits', logger),

@@ -21,7 +21,7 @@ export interface ITlsPosture {
   chain: ITlsCertificate[];
 }
 
-export interface ITlsPostureProbe {
+export interface ITlsPostureProvider {
   // Rejects when the host cannot be resolved to a public address or never completes a handshake.
   probe(hostname: string): Promise<ITlsPosture>;
 }

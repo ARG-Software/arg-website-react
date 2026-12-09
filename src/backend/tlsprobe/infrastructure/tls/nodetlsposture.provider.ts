@@ -11,10 +11,10 @@ import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
 import type {
   ITlsCertificate,
   ITlsPosture,
-  ITlsPostureProbe,
+  ITlsPostureProvider,
   TlsTriState,
   TlsVersionName,
-} from '../../application/ports/itlsposture.probe.js';
+} from '../../application/ports/itlsposture.provider.js';
 
 const PORT = 443;
 // Every handshake runs in parallel; only a server that rejects the post-quantum hello costs a
@@ -90,7 +90,7 @@ interface IKeyShares {
   x25519MlKem768: Buffer;
 }
 
-export class NodeTlsPostureProbe implements ITlsPostureProbe {
+export class NodeTlsPostureProvider implements ITlsPostureProvider {
   private keyShares: IKeyShares | null = null;
 
   async probe(hostname: string): Promise<ITlsPosture> {
