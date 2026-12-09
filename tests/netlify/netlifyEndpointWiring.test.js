@@ -75,6 +75,7 @@ test('function files use backend API entrypoints', () => {
   assert.match(readNetlifyFile('functions/mcp.js'), /mcp\/apps\/api\/api\.ts/);
   assert.match(readNetlifyFile('functions/social-posts.js'), /apps\/api\/api\.ts/);
   assert.match(readNetlifyFile('functions/architect-releases.js'), /apps\/api\/api\.ts/);
+  assert.match(readNetlifyFile('functions/tls-probe.js'), /tlsprobe\/apps\/api\/api\.ts/);
   assert.match(
     readNetlifyFile('functions/maintenance-sync-social-posts.js'),
     /maintenance\/apps\/api\/api\.ts/
@@ -103,6 +104,10 @@ test('TypeScript-backed social posts function bundles', async () => {
 
 test('TypeScript-backed architect releases function bundles', async () => {
   await buildFunction('functions/architect-releases.js');
+});
+
+test('TypeScript-backed TLS probe function bundles', async () => {
+  await buildFunction('functions/tls-probe.js');
 });
 
 test('TypeScript-backed social posts sync function bundles', async () => {

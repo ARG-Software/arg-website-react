@@ -57,3 +57,10 @@ Read before editing `src/backend/admin/`, `src/backend/maintenance/`, `src/backe
 - `POST /api/admin/assistant-conversation-log` is public despite the `/api/admin/...` path; do not require an admin session for assistant conversation saves.
 - `netlify/functions/admin.js` handles admin feature endpoints. Keep route-specific deployment adapters only when Netlify config needs to differ, such as `assistant-conversation-log.js`, `visit-log.js`, and scheduled maintenance functions.
 - Recent verification passed: `npm run test:backend`, `npm run typecheck:backend`, `npm run lint:backend`, and `npm run test:netlify`.
+
+## TLS Probe
+- `GET /api/tls-probe?domain=host` (`netlify/functions/tls-probe.js` → `src/backend/tlsprobe/`) is the ARG Architect External TLS lookup: it reports the negotiated key-exchange group, the lowest accepted TLS version, whether static RSA key exchange is accepted, and the certificate chain keys. `NodeTlsPostureProbe` is a reduced port of the MIT probe behind ismywebsitepostquantum.vercel.app; keep its attribution header.
+- It sends raw ClientHellos over `node:net` and never completes a handshake. It only connects to the address it resolved and checked: never connect by hostname, and keep the private/reserved IP blocklist and the raw-IP/internal-name rejection in `CheckTlsPostureUseCase`, because the target is chosen by the caller.
+- Every handshake runs in parallel with its own timeout, so a probe stays under the DNS lookup plus 7 seconds and fits a synchronous function. Do not add sequential retries.
+- It is public and read-only: CORS is `*` and there is no origin guard, because the extension calls it from `chrome-extension://` and per-install `moz-extension://` origins. Abuse is bounded by its own `tls-probe` rate limiter (per IP and a global daily cap, `TLS_PROBE_*` env, stored in `admin_rate_limit_hits`) and a 5-minute `Cache-Control`.
+- Errors are RFC 9457 problem details; the extension shows `title` in its report, so keep titles short and stable.
