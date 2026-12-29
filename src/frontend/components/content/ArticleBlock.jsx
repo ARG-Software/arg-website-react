@@ -129,6 +129,33 @@ export const renderArticleBlock = (block, i) => {
           ))}
         </ul>
       );
+    case 'table':
+      return (
+        <div key={i} className="bp-table-scroll" data-lenis-prevent-horizontal>
+          <table className="bp-table">
+            <thead>
+              <tr>
+                {block.header.map((cell, j) => (
+                  <th key={j} scope="col">
+                    <InlineLinkText text={cell} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, j) => (
+                <tr key={j}>
+                  {row.map((cell, k) => (
+                    <td key={k}>
+                      <InlineLinkText text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
     case 'image': {
       // Sizes from `npm run blog:covers` reserve the image's space, so the text doesn't jump
       const [width, height] = IMAGE_SIZES[block.src] || [];

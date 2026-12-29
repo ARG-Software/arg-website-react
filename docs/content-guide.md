@@ -46,6 +46,7 @@ mediumUrl: https://medium.com/...
 - **Internal links.** Add 2–3 links to related ARG posts or patterns, as `[text](/blog/{slug}/)`.
 - **No double hyphens or emojis in prose** (`check:content` fails on them).
 - **Inline formatting:** `**bold**`, `` `code` ``, and `[text](url)`. Raw HTML is not rendered.
+- **Tables:** standard Markdown pipe tables with a header and a separator row (`| --- | --- |`). Cells accept inline formatting but not a literal `|`; column alignment is ignored.
 
 ## 3. Sources
 

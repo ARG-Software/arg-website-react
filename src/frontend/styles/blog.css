@@ -827,7 +827,8 @@
 .bp-lead a,
 .bp-p a,
 .bp-callout a,
-.bp-list-item a {
+.bp-list-item a,
+.bp-table a {
   color: #7904fd;
   font-weight: var(--weight-medium);
   text-decoration: underline;
@@ -838,7 +839,8 @@
 .bp-lead a:hover,
 .bp-p a:hover,
 .bp-callout a:hover,
-.bp-list-item a:hover {
+.bp-list-item a:hover,
+.bp-table a:hover {
   color: #c924d7;
 }
 
@@ -916,6 +918,36 @@
 .bp-list-label {
   color: #0c002e;
   display: inline;
+  font-weight: var(--weight-medium);
+}
+
+.bp-table-scroll {
+  margin: 1.5rem 0 2rem;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.bp-table {
+  border-collapse: collapse;
+  color: rgba(12, 0, 46, 0.78);
+  font-family: Neuemontreal, sans-serif;
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  min-width: 36rem;
+  width: 100%;
+}
+
+.bp-table th,
+.bp-table td {
+  border-bottom: 0.0625rem solid rgba(12, 0, 46, 0.12);
+  padding: 0.75rem 1rem 0.75rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.bp-table th {
+  border-bottom-color: #0c002e;
+  color: #0c002e;
   font-weight: var(--weight-medium);
 }
 
@@ -1013,7 +1045,8 @@
 
 /* Lenis contains overscroll on both axes for its prevent attributes, which traps a vertical swipe
    that starts on the code and stops the page on phones. Only the sideways scroll stays inside */
-.lenis .bp-code-scroll[data-lenis-prevent-horizontal] {
+.lenis .bp-code-scroll[data-lenis-prevent-horizontal],
+.lenis .bp-table-scroll[data-lenis-prevent-horizontal] {
   overscroll-behavior: auto;
   overscroll-behavior-x: contain;
 }

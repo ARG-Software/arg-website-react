@@ -184,7 +184,7 @@ Every legacy app breaks in its own places, so the first step on a migration like
 
 ## Final Thoughts
 
-This wasn't just a version bump but a modernization of the project's Angular ecosystem. From resolving bootstrapping challenges and migrating legacy RxJS code to experimenting with Signal Stores, the work produced a tested Angular 19 snapshot with an AOT build and CI. Because Angular 19 has since reached end of support, the next production step is another framework upgrade rather than treating this snapshot as the finish line.
+This wasn't just a version bump but a modernization of the project's Angular ecosystem. From resolving bootstrapping challenges and migrating legacy RxJS code to experimenting with Signal Stores, the work produced a tested Angular 19 snapshot with an AOT build and CI. Because Angular 19 has since reached end of support, the next production step is another framework upgrade rather than treating this snapshot as the finish line. Our guide shows how to [upgrade from Angular 19 to 22](/blog/angular-19-end-of-life-upgrade-guide/) one major at a time.
 
 As for our exploration of Signals, they proved to be an excellent fit for managing simple UI-bound state and reactive logic. However, RxJS offered greater flexibility and control for more complex, feature-rich scenarios. We came away with a solid appreciation for Signals, but given the scale and needs of our project, RxJS remained the better long-term choice.
 

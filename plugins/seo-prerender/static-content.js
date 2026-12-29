@@ -204,6 +204,8 @@ function renderBlogBlock(block) {
       return `<blockquote class="bp-callout">${renderInlineText(block.text)}</blockquote>`;
     case 'code':
       return `<pre class="bp-code-pre"><code>${escapeHtml(block.text)}</code></pre>`;
+    case 'table':
+      return renderTable(block);
     case 'image':
       return renderImage(block, 'bp-figure');
     default:
@@ -221,6 +223,14 @@ function renderList(items, tag, className) {
     })
     .join('');
   return `<${tag} class="${className}">${listItems}</${tag}>`;
+}
+
+function renderTable({ header, rows }) {
+  const headerCells = header.map(cell => `<th scope="col">${renderInlineText(cell)}</th>`).join('');
+  const bodyRows = rows
+    .map(row => `<tr>${row.map(cell => `<td>${renderInlineText(cell)}</td>`).join('')}</tr>`)
+    .join('');
+  return `<div class="bp-table-scroll"><table class="bp-table"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
 }
 
 function renderImage(image, className) {

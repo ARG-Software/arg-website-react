@@ -18,6 +18,14 @@ function parseListItem(row) {
   return { label: /[?!:]$/.test(label) ? label : `${label}.`, text: match[2].trim() };
 }
 
+function parseTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map(cell => cell.trim());
+}
+
 function appendListItems(blocks, type, items) {
   const previous = blocks.at(-1);
   if (previous?.type === type) {
@@ -113,6 +121,19 @@ export function parseBlocks(body) {
         .filter(Boolean)
         .map(parseListItem);
       appendListItems(blocks, 'list', items);
+      continue;
+    }
+
+    const lines = trimmed.split('\n');
+    if (
+      lines.every(line => line.trimStart().startsWith('|')) &&
+      /^\|(\s*:?-+:?\s*\|)+$/.test(lines[1]?.trim())
+    ) {
+      blocks.push({
+        type: 'table',
+        header: parseTableRow(lines[0]),
+        rows: lines.slice(2).map(parseTableRow),
+      });
       continue;
     }
 

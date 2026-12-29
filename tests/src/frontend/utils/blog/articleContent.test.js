@@ -94,6 +94,23 @@ test('coalesces blank-separated unordered list items', () => {
   ]);
 });
 
+test('parses a pipe table into header and rows', () => {
+  assert.deepEqual(parseBlocks('| Tag | Size |\n| --- | ---: |\n| `a:3b` | 2 GB |\n| b | |'), [
+    {
+      type: 'table',
+      header: ['Tag', 'Size'],
+      rows: [
+        ['`a:3b`', '2 GB'],
+        ['b', ''],
+      ],
+    },
+  ]);
+});
+
+test('keeps pipe lines without a separator row as text', () => {
+  assert.equal(parseBlocks('| one |\n| two |')[0].type, 'lead');
+});
+
 test('adds a period only to bold list labels without closing punctuation', () => {
   assert.deepEqual(
     parseBlocks('- **Plain label** Text.\n- **Is it free?** Yes.\n- **Closed:** Calls pass.'),

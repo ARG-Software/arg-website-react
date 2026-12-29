@@ -39,7 +39,7 @@ There are clear rules for where data lives. NgRx Store holds the data the whole 
 
 **Where it came from.** Our Angular and NgRx reference app, with its own store per feature and a shared set of UI components. It was built on an older Angular with NgModules and Karma, for a former client who makes smart parts for several companies. He needed a custom production ERP that tracked total output and each machine's output by the second, so he could see whether his daily orders would be filled on time.
 
-The skill brings it up to the current release, with standalone components, signals, Vitest or Jest for unit tests, and Playwright for end-to-end tests. If you're starting from an older codebase, our [Angular 5 to 19 migration](/blog/angular-5-to-19-migration/) story shows what that journey looks like in practice.
+The skill brings it up to the current release, with standalone components, signals, Vitest or Jest for unit tests, and Playwright for end-to-end tests. If you're starting from an older codebase, our [Angular 5 to 19 migration](/blog/angular-5-to-19-migration/) story shows what that journey looks like in practice, and our [Angular 19 to 22 upgrade guide](/blog/angular-19-end-of-life-upgrade-guide/) covers the steps after that.
 
 **When it kicks in.** Starting or extending an app; adding a feature, page, component, or store; connecting to an API; choosing between NgRx Store and SignalStore; writing tests; setting up CI and releases.
 

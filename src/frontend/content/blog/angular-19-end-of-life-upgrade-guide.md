@@ -1,5 +1,5 @@
 ---
-seoTitle: Angular 19 End of Life: Upgrade Guide to Angular 22
+seoTitle: Angular 19 EOL: Support Dates and Upgrade to Angular 22
 slug: angular-19-end-of-life-upgrade-guide
 author: Rui Rocha
 authorUrl: https://www.linkedin.com/in/ruirochawork/
@@ -8,26 +8,33 @@ authorSameAs: https://www.linkedin.com/in/ruirochawork/
 tag: Frontend
 tags: Frontend, Code Quality
 title: Angular 19 Is End of Life: How to Upgrade to Angular 22 One Major at a Time
-subtitle: Angular 19 is no longer supported, and Angular 20 leaves LTS on November 28, 2026. Which version to target, Node and TypeScript requirements, and the breaking changes from 19 to 20, 21, and 22.
-intro: Angular 19 is no longer supported, and Angular 20 leaves LTS on November 28, 2026. Which version to target, Node and TypeScript requirements, and the breaking changes from 19 to 20, 21, and 22.
+subtitle: Angular 19 is end of life, and Angular 20 followed in November 2026. See support dates for 19 to 22, Node versions and how to upgrade step by step.
+intro: Angular 19 is end of life, and Angular 20 followed in November 2026. See support dates for 19 to 22, Node versions and how to upgrade step by step.
 date: November 22, 2026
-dateModified: November 22, 2026
+dateModified: December 29, 2026
 readTime: 11 min read
 ---
 
 ![Angular upgrade path from 19 to 22 with Angular 19 marked end of life and the ng update command](/images/blog/angular-19-end-of-life-upgrade-guide/angular-19-end-of-life-upgrade-guide-header.webp)
 
-Angular 19 no longer gets fixes. The official release page now says, "Angular v2 to v19 are no longer supported". If your app still runs on 19, every security issue found from now on stays open in your build.
+Angular 19 reached end of life (EOL) in 2026 and no longer gets fixes. The official release page now says, "Angular versions v2 to v20 are no longer supported". If your app still runs on 19, every security issue found from now on stays open in your build.
 
-Angular 20 is next. Its long-term support ends on **November 28, 2026**. After that date the only supported versions are 21 (LTS until June 2027) and 22 (active until June 2027, LTS until June 2028).
+Angular 20 is out too: its long-term support ended on **November 28, 2026**. The only supported versions are 21 (LTS until June 2027) and 22 (active until June 2027, LTS until June 2028).
 
 This guide covers what that means, which version to target, and what breaks on the way from 19 to 22. We moved a legacy app from [Angular 5 to 19](/blog/angular-5-to-19-migration/) one module at a time; the method here is the same, just with smaller steps.
+
+## Angular 19 to 22: Release Dates and EOL Dates
+
+| Version | Release date | End of life (EOL) | Node.js | Status |
+| --- | --- | --- | --- | --- |
+| Angular 22 | June 3, 2026 | June 2028 | 22.22.3+, 24.15+, 26 | Active |
+| Angular 21 | November 19, 2025 | June 2027 | 20.19+, 22.12+, 24 | LTS |
+| Angular 20 | May 28, 2025 | November 28, 2026 | 20.19+, 22.12+, 24 | Not supported |
+| Angular 19 | November 19, 2024 | Ended (last patch June 2, 2026) | 18.19.1+, 20.11.1+, 22 | Not supported |
 
 ## Is Angular 19 Still Supported?
 
 No. Angular supports each major version for 24 months: 12 months of active support with regular updates, then 12 months of LTS with only critical fixes and security patches. Angular 19 is past both.
-
-![Angular support dates in November 2026: Angular 22 active, 21 in LTS, 20 ending November 28, 2026, 19 not supported](/images/blog/angular-19-end-of-life-upgrade-guide/angular-support-status-technical-illustration-2.webp)
 
 The last Angular 19 release in the official changelog is 19.2.25, published June 2, 2026. Nothing has shipped for 19 since.
 
@@ -46,7 +53,7 @@ Your app does not stop working on the end-of-life date. What stops is the upstre
 
 **Target Angular 22.** It is the active release. It is supported until June 2028, and with the new 12-month cycle, the next major is not due until around June 2027. Stopping at 21 gets you support only until June 2027, so you would be upgrading again within months.
 
-Stopping at 20 makes no sense now: it loses support on November 28, 2026.
+Stopping at 20 makes no sense: it lost support on November 28, 2026.
 
 Angular does not support skipping majors with `ng update`. Go 19 to 20, 20 to 21, and 21 to 22, and get the app built and tested at each step.
 
@@ -151,8 +158,8 @@ The same rule applies: one major at a time. Below 19, the jumps get larger (modu
 
 ## FAQ
 
-- **Is Angular 19 still supported?** No. Angular's release page lists v2 to v19 as no longer supported. The last 19.x release was 19.2.25 on June 2, 2026.
-- **When does Angular 20 support end?** Angular 20 LTS ends on November 28, 2026. Angular 21 is supported until June 2027 and Angular 22 until June 2028.
+- **Is Angular 19 still supported?** No. Angular's release page lists v2 to v20 as no longer supported. The last 19.x release was 19.2.25 on June 2, 2026.
+- **When did Angular 20 support end?** Angular 20 LTS ended on November 28, 2026. Angular 21 is supported until June 2027 and Angular 22 until June 2028.
 - **Can I upgrade from Angular 19 directly to 22?** Not in one step. Run `ng update` once per major: 19 to 20, 20 to 21, then 21 to 22, building and testing after each.
 - **Does Angular 22 support TypeScript 7?** No. Angular 22 requires TypeScript 6.0.x, so the Go-based TypeScript 7 compiler cannot build an Angular 22 app.
 

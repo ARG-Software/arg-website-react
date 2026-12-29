@@ -72,6 +72,20 @@ test('renders a blank-separated ordered list as one ol', () => {
   assert.equal((content.match(/<li class="bp-list-item">/g) || []).length, 3);
 });
 
+test('renders a pipe table as an HTML table', () => {
+  const blocks = parseBlocks('| Tag | Size |\n| --- | --- |\n| `a:3b` | <2 GB |');
+  const content = buildBlogPostStaticContent(
+    { title: 'Engineering article', slug: 'engineering-article', author: 'ARG' },
+    blocks
+  );
+
+  assert.match(content, /<th scope="col">Tag<\/th>/);
+  assert.match(
+    content,
+    /<td><code class="inline-markdown-code">a:3b<\/code><\/td><td>&lt;2 GB<\/td>/
+  );
+});
+
 test('renders complete project evidence inside semantic sections', () => {
   const content = buildProjectStaticContent({
     title: 'Payment Platform',
