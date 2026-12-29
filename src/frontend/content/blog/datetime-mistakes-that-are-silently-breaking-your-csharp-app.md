@@ -12,7 +12,7 @@ subtitle: C# DateTime vs DateTimeOffset: when to use each, why an offset is not 
 intro: C# DateTime vs DateTimeOffset: when to use each, why an offset is not a time zone, and 10 date and time mistakes that break .NET apps in production.
 date: August 27, 2026
 dateModified: December 29, 2026
-reviewedOn: September 20, 2026
+reviewedOn: December 29, 2026
 readTime: 7 min read
 mediumUrl: https://medium.com/p/87a8fa093119
 ---

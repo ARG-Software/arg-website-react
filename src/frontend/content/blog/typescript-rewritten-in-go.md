@@ -12,7 +12,7 @@ subtitle: What is tsgo? The TypeScript Go compiler is now plain tsc in TypeScrip
 intro: What is tsgo? The TypeScript Go compiler is now plain tsc in TypeScript 7. See what changed, what 7.1 adds, and how to move your project.
 date: March 24, 2026
 dateModified: December 29, 2026
-reviewedOn: September 17, 2026
+reviewedOn: December 29, 2026
 readTime: 8 min read
 mediumUrl: https://arg-software.medium.com/typescript-7-rewritten-in-go
 ---

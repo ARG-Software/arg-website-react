@@ -12,7 +12,7 @@ subtitle: Can you run AI locally on your PC or laptop? See the memory each model
 intro: Can you run AI locally on your PC or laptop? See the memory each model needs, then set up a private assistant with Ollama or LM Studio.
 date: December 2, 2025
 dateModified: December 29, 2026
-reviewedOn: September 19, 2026
+reviewedOn: December 29, 2026
 readTime: 12 min read
 mediumUrl: https://arg-software.medium.com/break-free-from-chatgpt-your-complete-guide-to-running-ai-on-your-own-computer-b7f1b20da0bf
 ---

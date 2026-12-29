@@ -12,7 +12,7 @@ subtitle: NestJS integration tests with Testcontainers: run real PostgreSQL and 
 intro: NestJS integration tests with Testcontainers: run real PostgreSQL and Redis in Jest or Vitest, with shared setup, isolation and cleanup.
 date: March 10, 2026
 dateModified: December 29, 2026
-reviewedOn: September 19, 2026
+reviewedOn: December 29, 2026
 readTime: 9 min read
 mediumUrl: https://arg-software.medium.com/testcontainers-best-practices-for-nestjs-integration-testing
 ---

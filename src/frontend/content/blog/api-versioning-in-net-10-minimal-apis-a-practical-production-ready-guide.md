@@ -12,7 +12,7 @@ subtitle: Minimal API versioning in .NET 10: a tested setup with URL versions, o
 intro: Minimal API versioning in .NET 10: a tested setup with URL versions, one OpenAPI document per version, and deprecation and sunset dates.
 date: April 27, 2026
 dateModified: December 29, 2026
-reviewedOn: September 20, 2026
+reviewedOn: December 29, 2026
 readTime: 13 min read
 ---
 

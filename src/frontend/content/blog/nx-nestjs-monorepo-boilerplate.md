@@ -12,7 +12,7 @@ subtitle: Nx NestJS monorepo boilerplate: apps and packages structure, DDD layer
 intro: Nx NestJS monorepo boilerplate: apps and packages structure, DDD layers, Kafka, Docker publishing, and how Nx compares with Turborepo.
 date: April 27, 2025
 dateModified: December 29, 2026
-reviewedOn: September 17, 2026
+reviewedOn: December 29, 2026
 readTime: 10 min read
 mediumUrl: https://arg-software.medium.com/scaling-with-confidence-a-practical-nx-nestjs-monorepo-boilerplate-b30b9266f6ba
 ---

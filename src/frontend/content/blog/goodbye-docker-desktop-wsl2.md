@@ -12,7 +12,7 @@ subtitle: Run Docker Engine in WSL 2 without Docker Desktop, compare it with Doc
 intro: Run Docker Engine in WSL 2 without Docker Desktop, compare it with Docker VMM and the WSL 2 backend, and manage containers with Portainer.
 date: May 5, 2025
 dateModified: December 29, 2026
-reviewedOn: September 19, 2026
+reviewedOn: December 29, 2026
 readTime: 8 min read
 mediumUrl: https://arg-software.medium.com/goodbye-docker-desktop-run-linux-docker-natively-on-windows-with-wsl2-178ebb1deb51
 ---

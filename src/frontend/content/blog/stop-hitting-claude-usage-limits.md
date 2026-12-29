@@ -12,7 +12,7 @@ subtitle: See when Claude's five-hour and weekly limits reset on Pro, Max and Ul
 intro: See when Claude's five-hour and weekly limits reset on Pro, Max and Ultra, how to stop hitting them, and how to turn usage credits on or off.
 date: March 15, 2026
 dateModified: December 29, 2026
-reviewedOn: September 19, 2026
+reviewedOn: December 29, 2026
 readTime: 5 min read
 mediumUrl: https://arg-software.medium.com/stop-hitting-claudes-usage-limits-how-to-hack-your-tokens
 ---

@@ -12,7 +12,7 @@ subtitle: Deleting a JWT does not log the user out. Learn how to revoke refresh 
 intro: Deleting a JWT does not log the user out. Learn how to revoke refresh tokens, block access tokens early, and when a session cookie is simpler.
 date: July 6, 2026
 dateModified: December 29, 2026
-reviewedOn: September 20, 2026
+reviewedOn: December 29, 2026
 readTime: 11 min read
 mediumUrl: https://medium.com/@arg-software/why-your-jwt-implementation-probably-breaks-0e3defac3f6e
 ---
