@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/ruirochawork/
 tag: Operations
 tags: Operations
 title: Goodbye Docker Desktop: Run Docker Engine in WSL 2 on Windows
-subtitle: A Docker Desktop alternative for Windows 10/11: run Docker Engine directly in WSL 2, manage containers with Portainer, and avoid Docker Desktop license costs where you do not need its extra features.
-intro: A Docker Desktop alternative for Windows 10/11: run Docker Engine directly in WSL 2, manage containers with Portainer, and avoid Docker Desktop license costs where you do not need its extra features.
+subtitle: Run Docker Engine in WSL 2 without Docker Desktop, compare it with Docker VMM and the WSL 2 backend, and manage containers with Portainer.
+intro: Run Docker Engine in WSL 2 without Docker Desktop, compare it with Docker VMM and the WSL 2 backend, and manage containers with Portainer.
 date: May 5, 2025
-dateModified: November 22, 2026
+dateModified: December 29, 2026
 reviewedOn: September 19, 2026
 readTime: 8 min read
 mediumUrl: https://arg-software.medium.com/goodbye-docker-desktop-run-linux-docker-natively-on-windows-with-wsl2-178ebb1deb51
@@ -90,6 +90,19 @@ Running Docker Engine directly removes Docker Desktop's UI and management servic
 
 Performance depends heavily on the workload and where project files are stored. Keeping Linux-container projects in the WSL filesystem is usually more important than the choice of interface around the Docker daemon. Measure your own build, startup, and memory usage before choosing between a direct Engine installation and Docker Desktop.
 
+## Docker VMM vs WSL 2 vs Docker Engine in WSL
+
+Docker VMM and the WSL 2 backend are two ways to run Docker Desktop. This guide uses a third option: Docker Engine inside your own WSL distribution, without Docker Desktop.
+
+| | Docker Desktop with WSL 2 | Docker Desktop with Docker VMM | Docker Engine in WSL 2 |
+| --- | --- | --- | --- |
+| Needs Docker Desktop | Yes | Yes | No |
+| Where containers run | WSL's shared VM | Docker's own VM | WSL's shared VM |
+| Use from a WSL distribution | Full integration | Docker CLI only, no Docker socket | Native |
+| Bind mounts from WSL | Linux and Windows files | Windows drives only | Linux and Windows files |
+
+Docker says Docker VMM returns idle memory to Windows and improves file I/O. On Windows it needs an x86_64 machine. Choose it if you want Docker Desktop with a separate VM. If your projects live in the WSL filesystem, WSL 2 is the better fit, with or without Docker Desktop.
+
 ## Installing Docker in WSL
 
 The commands below follow Docker's current instructions for supported Ubuntu releases. If you chose Debian or another distribution, use Docker's installation instructions for that distribution instead. Before using this approach, disable Docker Desktop integration for the distribution and stop Docker Desktop to avoid connecting the CLI to the wrong daemon.
@@ -126,7 +139,7 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin d
 sudo systemctl enable --now docker
 sudo systemctl status docker --no-pager
 
-# 5. Optional: allow Docker commands without sudo
+# 6. Optional: allow Docker commands without sudo
 sudo usermod -aG docker $USER
 ```
 
@@ -203,3 +216,9 @@ You now have the best of both worlds - Windows for your desktop needs and a Linu
 The beauty of this approach is that you're using the same Docker Engine and CLI model found on Linux servers, helping your development workflow more closely resemble production. With Portainer, you still get a clean web interface for managing your containers without installing Docker Desktop.
 
 Happy coding across platforms! Follow us for more developer tips and development guides.
+
+## Sources
+
+- [Docker: Virtual Machine Manager](https://docs.docker.com/desktop/features/vmm/)
+- [Docker: Docker Desktop WSL 2 backend on Windows](https://docs.docker.com/desktop/features/wsl/)
+- [Docker: Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)

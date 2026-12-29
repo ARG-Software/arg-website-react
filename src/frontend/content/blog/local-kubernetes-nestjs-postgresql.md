@@ -45,7 +45,7 @@ Several options exist for local Kubernetes development, including Minikube, Dock
 
 - **Ultra Lightweight.** k3d requires minimal resources compared to complete Kubernetes installations. It can run on virtually any development machine without hogging system resources.
 - **Quick Setup.** Create, start, and stop clusters in seconds rather than minutes. This rapid iteration capability is invaluable during development.
-- **Docker-Based.** Since it runs entirely in Docker containers, there's no need for virtual machines or additional hypervisors, making it compatible with any system that can run Docker.
+- **Docker-Based.** Since it runs entirely in Docker containers, there's no need for virtual machines or additional hypervisors, making it compatible with any system that can run Docker. On Windows, that can be [Docker Engine in WSL 2](/blog/goodbye-docker-desktop-wsl2/), without Docker Desktop.
 - **Multi-Cluster Support.** Easily create multiple isolated clusters, perfect for testing different configurations or running various environments simultaneously.
 - **Closer to Production.** k3s is a certified Kubernetes distribution used in production environments, especially edge and IoT deployments. This means your local setup closely resembles a real-world scenario.
 - **Registry Integration.** Built-in support for local registries makes it simple to test images without pushing them to external repositories.
