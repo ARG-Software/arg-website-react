@@ -1,5 +1,5 @@
 ---
-seoTitle: JWT vs Session: The JWT Logout Problem Explained
+seoTitle: JWT Logout: How to Revoke a Token and End a Session
 slug: why-your-jwt-implementation-probably-breaks
 author: Rui Rocha
 authorUrl: https://www.linkedin.com/in/ruirochawork/
@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/ruirochawork/
 tag: Security
 tags: Security, Backend
 title: Why Your JWT Implementation Probably Breaks
-subtitle: JWT vs session cookies and the JWT logout problem: how to handle access tokens, refresh-token rotation, revocation, and compromised sessions safely.
-intro: JWT vs session cookies and the JWT logout problem: how to handle access tokens, refresh-token rotation, revocation, and compromised sessions safely.
+subtitle: Deleting a JWT does not log the user out. Learn how to revoke refresh tokens, block access tokens early, and when a session cookie is simpler.
+intro: Deleting a JWT does not log the user out. Learn how to revoke refresh tokens, block access tokens early, and when a session cookie is simpler.
 date: July 6, 2026
-dateModified: October 28, 2026
+dateModified: December 29, 2026
 reviewedOn: September 20, 2026
 readTime: 11 min read
 mediumUrl: https://medium.com/@arg-software/why-your-jwt-implementation-probably-breaks-0e3defac3f6e
@@ -22,6 +22,12 @@ mediumUrl: https://medium.com/@arg-software/why-your-jwt-implementation-probably
 ![A JWT ticket torn in two, about refresh token revocation and why logout breaks with stateless JWT authentication](/images/blog/why-your-jwt-implementation-probably-breaks/why-your-jwt-implementation-probably-breaks-header.webp)
 
 The interview question sounds simple: "If JWTs are stateless, how do you log a user out?"
+
+**The short answer:** a JWT logout takes up to three steps.
+
+1. Delete the tokens on the client, so it stops sending them.
+2. Revoke the refresh session on the server, so no new access tokens are issued.
+3. If access must stop immediately, check a denylist or session version on each request. Otherwise the access token works until it expires.
 
 The production answer starts with a distinction. JWT is a token format. It does not require stateless validation, and not every access token is a JWT. OAuth access tokens may be self-contained or opaque. Logout behavior depends on the token type, validation path, threat model, and acceptable revocation delay.
 
@@ -92,7 +98,7 @@ For a browser application, prefer a mature authorization/session framework or a 
 
 Never put authentication tokens in `localStorage` or `sessionStorage` when an `HttpOnly` cookie or BFF design can meet the requirement. Any script running in the origin can read Web Storage.
 
-## Logout by Revoking the Refresh Session
+## How to Log Out a JWT: Revoke the Refresh Session
 
 On ordinary logout, revoke the current refresh grant and clear the client-side credentials. Revoking only the presented row is not enough: a concurrent rotation could already have created a successor token. Store only a hash of each high-entropy refresh token so a database read does not immediately expose usable credentials.
 
@@ -143,7 +149,7 @@ After logout, that refresh token can no longer mint access tokens. A previously 
 
 OAuth deployments can expose the standardized revocation endpoint defined by RFC 7009. The authorization server must support refresh-token revocation and should support access-token revocation. Its policy may also revoke related tokens and the underlying grant.
 
-## Immediate Access-Token Revocation
+## How to Revoke a JWT Access Token Immediately
 
 When the acceptable delay is effectively zero, the resource server needs current state. Common options include:
 
@@ -379,7 +385,7 @@ They are also among the first things we check when we [review an existing system
 ## FAQ
 
 - **JWT vs session: which should I use?** For a conventional same-origin web application, a server-side session cookie is often simpler because logout and per-session revocation are direct. Self-contained JWT access tokens make sense when independent validation across several resource servers gives a concrete benefit.
-- **How do you log out a user with JWT?** Deleting the token client-side only stops that client. Revoke the refresh session on the server, and use a denylist or session/grant versioning if access tokens must stop working immediately.
+- **How do you expire a JWT token on logout?** You can't change the expiry of a token that was already issued. Keep access tokens short-lived, revoke the refresh session, and use a denylist or session versioning if the token must stop working at once.
 - **What is refresh-token rotation?** Each refresh returns a new refresh token and invalidates the previous one. Replacement must be atomic, and reuse of an old token should revoke the whole token family.
 - **Are JWTs stateless?** A JWT is a token format. It does not require stateless validation, and authentication as a whole still needs state for revocation and sessions.
 

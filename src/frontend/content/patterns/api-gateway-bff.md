@@ -25,7 +25,7 @@ Clients that call every service directly need to know every address, repeat auth
 - **Backend for frontend:** one backend per client type. It calls several services, combines the results, and returns exactly what one screen needs.
 - **Together:** many teams put a gateway at the edge and run one BFF per frontend behind it.
 
-A BFF can also keep tokens on the server and give the browser an `HttpOnly` session cookie, so access tokens never sit in browser storage.
+A BFF can also keep tokens on the server and give the browser an `HttpOnly` session cookie, so access tokens never sit in browser storage. Logout gets simpler too: see [how JWT logout works](/blog/why-your-jwt-implementation-probably-breaks/) without one.
 
 ## C# example
 
