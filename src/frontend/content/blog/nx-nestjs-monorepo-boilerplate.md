@@ -1,5 +1,5 @@
 ---
-seoTitle: NestJS Monorepo with Nx: A Practical Boilerplate
+seoTitle: Nx NestJS Monorepo: A Practical Boilerplate
 slug: nx-nestjs-monorepo-boilerplate
 author: José Antunes
 authorUrl: https://www.linkedin.com/in/jos%C3%A9-francisco-antunes-b8068bb5/
@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/jos%C3%A9-francisco-antunes-b8068bb5/
 tag: Architecture
 tags: Architecture, Backend
 title: Scaling with Confidence: A Practical Nx + NestJS Monorepo Boilerplate
-subtitle: A scalable Nx + NestJS monorepo boilerplate for microservices, DDD, and event-driven systems, and how Nx compares with Turborepo.
-intro: A scalable Nx + NestJS monorepo boilerplate for microservices, DDD, and event-driven systems, and how Nx compares with Turborepo.
+subtitle: Nx NestJS monorepo boilerplate: apps and packages structure, DDD layers, Kafka, Docker publishing, and how Nx compares with Turborepo.
+intro: Nx NestJS monorepo boilerplate: apps and packages structure, DDD layers, Kafka, Docker publishing, and how Nx compares with Turborepo.
 date: April 27, 2025
-dateModified: November 22, 2026
+dateModified: December 29, 2026
 reviewedOn: September 17, 2026
 readTime: 10 min read
 mediumUrl: https://arg-software.medium.com/scaling-with-confidence-a-practical-nx-nestjs-monorepo-boilerplate-b30b9266f6ba
@@ -20,6 +20,8 @@ mediumUrl: https://arg-software.medium.com/scaling-with-confidence-a-practical-n
 ![Nx monorepo map with NestJS apps for auth, payments, orders and billing sharing libraries in one TypeScript workspace](/images/blog/nestjs-monorepo/nestjs-monorepo-header.webp)
 
 When building out backends for modern applications - especially in microservice-driven or modular environments - managing multiple repositories quickly becomes a headache. Enter monorepos, and more specifically, Nx: a powerful toolkit for managing monorepos with smart dependency graphing, caching, and tooling support.
+
+This guide walks through our Nx NestJS monorepo boilerplate: two NestJS services and a Next.js app that share domain, application and infrastructure packages.
 
 ## Use Cases & Ideal Scenarios
 
@@ -289,6 +291,13 @@ This separation provides four practical guarantees:
 - **Immutability.** An existing versioned container tag cannot be overwritten by the publisher.
 - **Verification.** CI exercises production builds and Docker packaging before release.
 - **Control.** Only an explicit release operation can push version metadata or images.
+
+## FAQ
+
+- **How do you structure a NestJS monorepo with Nx?** Put each runnable service in `apps/` and shared code in `packages/`. In this boilerplate, the packages are split into domain, application and infrastructure layers.
+- **NestJS vs Turborepo: which one do I need?** They do different jobs. NestJS is a backend framework, and Turborepo runs and caches tasks in a monorepo, so you can use them together. The tool to compare with Turborepo is Nx.
+- **Should I use Nx or Turborepo for NestJS?** Nx fits when you want a project graph, NestJS generators and enforced module boundaries. Turborepo is simpler if you only need fast cached builds for a few packages.
+- **Can I deploy each NestJS app separately?** Yes. Each app is built, versioned and published as its own Docker image.
 
 ## Conclusion
 
