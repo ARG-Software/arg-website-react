@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/ruirochawork/
 tag: AI
 tags: AI
 title: Stop Hitting Claude's Usage Limits: Practical Ways to Stretch Your Plan
-subtitle: Hitting Claude usage limits on Pro, Max, or Claude Code? Use focused chats, projects, model and effort settings, and usage controls to make your plan last longer.
-intro: Hitting Claude usage limits on Pro, Max, or Claude Code? Use focused chats, projects, model and effort settings, and usage controls to make your plan last longer.
+subtitle: See when Claude's five-hour and weekly limits reset on Pro, Max and Ultra, how to stop hitting them, and how to turn usage credits on or off.
+intro: See when Claude's five-hour and weekly limits reset on Pro, Max and Ultra, how to stop hitting them, and how to turn usage credits on or off.
 date: March 15, 2026
-dateModified: November 22, 2026
+dateModified: December 29, 2026
 reviewedOn: September 19, 2026
 readTime: 5 min read
 mediumUrl: https://arg-software.medium.com/stop-hitting-claudes-usage-limits-how-to-hack-your-tokens
@@ -19,9 +19,19 @@ mediumUrl: https://arg-software.medium.com/stop-hitting-claudes-usage-limits-how
 
 ![Usage gauge needle at max beside the Claude logo, about message limits on Pro, Max and Claude Code and saving tokens](/images/blog/stop-hitting-claude-usage-limits/stop-hitting-claude-usage-limits-header.webp)
 
-Claude does not enforce a fixed message count. Usage varies with the length and complexity of your conversations, file attachments, tools, model choice, effort level, artifacts, and multi-step work. Individual paid plans, such as Pro and Max, use five-hour session limits and weekly limits, and activity across Claude's web, desktop, mobile, and coding experiences draws from the same allowance.
+Claude does not enforce a fixed message count. Usage varies with the length and complexity of your conversations, file attachments, tools, model choice, effort level, artifacts, and multi-step work. Pro and Max use a five-hour session limit and a weekly limit. Ultra has a weekly limit, and verified Ultra accounts have no five-hour limit. Activity across Claude's web, desktop, mobile, and coding experiences draws from the same allowance.
 
 Longer conversations generally consume more allowance because Claude has more context to process. That does not mean every turn is processed from scratch: Claude uses caching, and some configurations can summarize older context automatically. The practical goal is not to "hack tokens," but to give Claude the context it needs without carrying unrelated history.
+
+## When Do Claude Usage Limits Reset?
+
+The five-hour limit starts with your first message and resets in full five hours later. The weekly limit resets at a fixed day and time assigned to your account. Both are shown in Settings > Usage.
+
+| Plan | Five-hour limit | Weekly limit | Separate Fable weekly limit |
+| --- | --- | --- | --- |
+| Pro | Yes | Yes | No |
+| Max | Yes | Yes | Yes |
+| Ultra | Not on verified accounts | Yes | Yes |
 
 ## 1. Keep Each Chat Focused
 
@@ -69,20 +79,29 @@ If you need to continue after reaching an included limit, you can enable Usage c
 
 Set a conservative monthly spending cap and enable balance alerts before relying on usage credits. Anthropic's [usage-credit guide](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) documents the current controls and pricing behavior.
 
+To turn usage credits off, open Settings > Usage and switch off the toggle. You then have only your plan's included usage. Credits bought on or after December 7, 2026 generally expire after 12 months, and purchases are generally non-refundable.
+
 ## 7. Keep Claude Code Sessions Lean
 
-When you sign in to Claude Code with a Pro or Max subscription, it draws from the same allowance as Claude on the web, desktop, and mobile. Long coding sessions read files, run commands, and carry a growing history, so they can use up a five-hour window quickly.
+When you sign in to Claude Code with a Pro, Max, or Ultra subscription, it draws from the same allowance as Claude on the web, desktop, and mobile. Long coding sessions read files, run commands, and carry a growing history, so they can use up a five-hour window quickly.
 
 The same principles apply. Use `/clear` when you switch to an unrelated task so old history is not carried forward, and `/compact` to summarize a long session while keeping the decisions that matter. Point Claude Code at the specific files and commands a task needs instead of asking it to explore the whole repository. Keep project conventions in a concise `CLAUDE.md` so you do not repeat them in every prompt.
 
 ## FAQ
 
-- **How do Claude usage limits work?** There is no fixed message count. Usage depends on conversation length, attachments, tools, model, and effort. Individual paid plans use a five-hour session limit and a weekly limit.
-- **Does Claude Code share usage limits with the Claude app?** Yes. On Pro and Max plans, activity across web, desktop, mobile, and Claude Code draws from the same allowance.
-- **Where can I check my Claude usage?** On eligible paid plans, open Settings > Usage to see your current session, weekly limits, and reset times.
+- **How do Claude usage limits work?** There is no fixed message count. Usage depends on conversation length, attachments, tools, model, and effort. Pro and Max have a five-hour session limit and a weekly limit. Ultra has a weekly limit, and verified accounts have no five-hour limit.
+- **Does Claude Code share usage limits with the Claude app?** Yes. On Pro, Max, and Ultra plans, activity across web, desktop, mobile, and Claude Code draws from the same allowance.
+- **How do I turn off usage credits?** Open Settings > Usage and switch off the usage credits toggle. You then have only your plan's included usage.
 - **What happens when I reach the limit?** Wait for the reset shown in your account, or enable Usage credits to continue with prepaid credits billed at standard API token rates.
 - **Do messages cost more at peak hours?** There is no documented peak-hour multiplier. Plan around the reset time shown in your account.
 
 ## The Bottom Line
 
 The reliable ways to stretch a Claude plan are straightforward: keep chats focused, reuse project knowledge, batch related requests, choose an appropriate model and effort level, disable tools you do not need, keep Claude Code sessions lean, and monitor the limits shown in Settings > Usage. Better habits can reduce unnecessary usage, but demanding workloads may still require more plan capacity or carefully limited usage credits.
+
+## Sources
+
+- [Anthropic: How do usage and length limits work?](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)
+- [Anthropic: Usage limit best practices](https://support.claude.com/en/articles/9797557-usage-limit-best-practices)
+- [Anthropic: Manage usage credits for paid Claude plans](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)
+- [Anthropic: Use Claude Code with your Pro, Max, or Ultra plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)
