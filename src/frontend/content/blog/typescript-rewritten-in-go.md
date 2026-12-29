@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/ruirochawork/
 tag: Backend
 tags: Backend, Architecture
 title: TypeScript 7.0 Was Ported to Go. Here's Why You Should Care (and What to Do Today)
-subtitle: TypeScript 7 is now the stable native compiler, with much faster builds and a few important compatibility boundaries. Here is how to adopt it.
-intro: TypeScript 7 is now the stable native compiler, with much faster builds and a few important compatibility boundaries. Here is how to adopt it.
+subtitle: What is tsgo? The TypeScript Go compiler is now plain tsc in TypeScript 7. See what changed, what 7.1 adds, and how to move your project.
+intro: What is tsgo? The TypeScript Go compiler is now plain tsc in TypeScript 7. See what changed, what 7.1 adds, and how to move your project.
 date: March 24, 2026
-dateModified: November 22, 2026
+dateModified: December 29, 2026
 reviewedOn: September 17, 2026
 readTime: 8 min read
 mediumUrl: https://arg-software.medium.com/typescript-7-rewritten-in-go
@@ -24,6 +24,10 @@ If you're a TypeScript developer, the biggest compiler shift in the project's hi
 ![TypeScript 7.0 rewritten in Go Benchmarks](/images/blog/typescript-7-rewritten-in-go/typescript-7-rewritten-in-go-stats.webp)
 
 But here's the thing: this is a port, not a clean-sheet rewrite, and the preview instructions are now obsolete. Let us explain why this matters, what's changing, and exactly what you need to do today.
+
+## What Is tsgo?
+
+`tsgo` was the preview command for the TypeScript compiler written in Go. It came from the `@typescript/native-preview` package. Since TypeScript 7.0, the same compiler ships in the standard `typescript` package and runs as `tsc`. If your scripts still call `tsgo`, install `typescript` and replace `tsgo` with `tsc`.
 
 ## The Numbers That Matter
 
@@ -47,7 +51,7 @@ The result is a compiler that can parse, check, and emit in parallel, with major
 
 ## The Catch: It Is a New Toolchain
 
-TypeScript 7 is a production release, but "ported faithfully" does not mean every integration is unchanged. The official release notes document new defaults, removed legacy options, intentional JavaScript and JSDoc changes, and one major ecosystem boundary: TypeScript 7.0 does not ship a stable programmatic compiler API.
+TypeScript 7 is a production release, but "ported faithfully" does not mean every integration is unchanged. The official release notes document new defaults, removed legacy options, intentional JavaScript and JSDoc changes, and one major ecosystem boundary: the TypeScript 6 programmatic API is gone, and its replacement only arrived in TypeScript 7.1.
 
 These are the differences worth checking instead of relying on a snapshot test count from an old preview.
 
@@ -94,9 +98,9 @@ type Result = HeadTail<"😀abc">;
 // TypeScript 7: ["😀", "abc"]
 ```
 
-### The Programmatic API Is Not Yet Stable
+### The Programmatic API Changed in 7.1
 
-TypeScript 7.0's `tsc` is ready for production, but its old JavaScript API is not part of the native package. Tools that import `typescript`, use custom transformers, embed the language service, or depend on TypeScript server plugins may still need the TypeScript 6 compatibility package. Check each tool's TypeScript 7 support rather than assuming command-line compatibility means API compatibility.
+TypeScript 7.0 shipped without a stable programmatic API. [TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/), released on December 17, 2026, adds a new one, with entry points such as `typescript/sync` and `typescript/async`. It is not the TypeScript 6 API, so tools that import `typescript` need an update. Until your tool supports it, keep the TypeScript 6 compatibility package.
 
 ### Legacy Targets and Options Are Gone
 
@@ -134,7 +138,11 @@ TypeScript 6 is still useful when a build tool needs the old programmatic API. T
 
 The teams that test now avoid the scramble later. Here's your action plan.
 
-Before replacing the compiler, check the framework around it. Microsoft's TypeScript 7 release notes say Vue, MDX, Astro, and Svelte workflows still need TypeScript 6 for their embedded-language tooling. Angular can use TypeScript 7 for command-line checks while parts of its editor and tool integration remain on TypeScript 6. Those projects should start with the side-by-side setup below instead of treating a successful `tsc` run as proof that the whole toolchain is ready.
+Before replacing the compiler, check the framework around it. TypeScript 7.1 adds content mappers, a plugin point that lets `tsc` and editors check formats such as Vue, Svelte, Astro, and MDX. Some of these mappers are still pre-releases, so check the one for your framework first.
+
+Angular 22 still [requires TypeScript 6.0](/blog/angular-19-end-of-life-upgrade-guide/). You can run TypeScript 7 beside it for a faster command-line check, but it does not replace the Angular build.
+
+Projects that still need TypeScript 6 should start with the side-by-side setup below instead of treating a successful `tsc` run as proof that the whole toolchain is ready.
 
 ### Step 1: Install the Stable Compiler
 ```bash
@@ -190,10 +198,10 @@ The TypeScript team has connected lower latency with larger windows of semantic 
 ## FAQ
 
 - **Will my existing code work?** TypeScript 7 aims for TypeScript 6 compatibility, but new defaults, removed options, and documented JavaScript differences can require changes. Run your own build.
-- **When did TypeScript 7.0 ship?** July 8, 2026. The current stable npm release is 7.0.2 as of September 17, 2026.
+- **When did TypeScript 7.0 ship?** July 8, 2026. The current stable npm release is 7.1.2 as of December 29, 2026.
 - **Where is the JavaScript-based compiler?** TypeScript 6 is the final JavaScript line. The `@typescript/typescript6` compatibility package provides its API and a `tsc6` executable.
 - **Do I need the native preview?** No. Stable TypeScript 7 comes from `typescript` and runs as `tsc`. The preview package used `tsgo` during development.
-- **What about compiler plugins or custom transformers?** TypeScript 7.0 has no stable programmatic compiler API. Check the specific tool's support and keep TypeScript 6 available where its API is still required.
+- **What about compiler plugins or custom transformers?** TypeScript 7.1 has a new programmatic API, but it is not the TypeScript 6 one. Check the specific tool's support and keep TypeScript 6 available where its API is still required.
 - **Will my editor use TypeScript 7 automatically?** It depends on the editor. VS Code has Microsoft's TypeScript 7 extension, Visual Studio selects it from the workspace, and other editors can integrate through LSP.
 
 ## The Bottom Line
@@ -208,3 +216,9 @@ npx tsc --noEmit
 ```
 
 Fix the concrete differences you find. Keep TypeScript 6 only where a tool still needs it, and measure the result on your own codebase.
+
+## Sources
+
+- [Microsoft: Announcing TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)
+- [Microsoft: Announcing TypeScript 7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+- [Microsoft: Announcing TypeScript 6.0](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/)

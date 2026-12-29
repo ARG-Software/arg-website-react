@@ -11,7 +11,7 @@ title: The Stack Nobody Hypes, but Serious CTOs Keep Choosing
 subtitle: .NET vs Node.js, Java, Python, and Go: why serious CTOs still choose .NET for long-lived, high-stakes software systems, and when another stack fits better.
 intro: .NET vs Node.js, Java, Python, and Go: why serious CTOs still choose .NET for long-lived, high-stakes software systems, and when another stack fits better.
 date: July 15, 2026
-dateModified: October 28, 2026
+dateModified: December 29, 2026
 reviewedOn: September 20, 2026
 readTime: 7 min read
 mediumUrl: https://medium.com/@arg-software/the-stack-nobody-hypes-but-serious-ctos-keep-choosing-e56314281663
@@ -44,7 +44,7 @@ TypeScript 7 has also made part of that workflow significantly faster for suppor
 
 Microsoft ported the TypeScript compiler and language tooling to Go, using native code and shared-memory parallelism. In [Microsoft's TypeScript 7 release benchmarks](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/), full builds of five large open-source projects were 7.7 to 11.9 times faster than TypeScript 6; its VS Code run fell from 125.7 seconds to 10.6 seconds on the test machine. Those are project-specific measurements, not a promise that every build will improve by the same amount.
 
-The caveat matters: TypeScript 7.0 does not expose a stable programmatic compiler API. The TypeScript team says tools that embed that API, including some Angular, Vue, Svelte, Astro, and MDX workflows, may still need TypeScript 6 for part of their toolchain until a replacement API arrives.
+The caveat matters: TypeScript 7.0 shipped without a stable programmatic compiler API, and the one added in [TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/) is new. Tools built on the TypeScript 6 API, including some Angular, Vue, Svelte, Astro, and MDX workflows, may still need TypeScript 6 for part of their toolchain until they support it.
 
 But faster type-checking is not the same as stronger type safety.
 
