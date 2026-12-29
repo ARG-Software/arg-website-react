@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/jos%C3%A9-francisco-antunes-b8068bb5/
 tag: Backend
 tags: Backend, Operations, Architecture
 title: DateTime Mistakes That Are Silently Breaking Your C# App
-subtitle: DateTime vs DateTimeOffset, UTC, time zones, DateOnly, and TimeProvider: the small C# date and time habits that quietly cause the hardest production bugs.
-intro: DateTime vs DateTimeOffset, UTC, time zones, DateOnly, and TimeProvider: the small C# date and time habits that quietly cause the hardest production bugs.
+subtitle: C# DateTime vs DateTimeOffset: when to use each, why an offset is not a time zone, and 10 date and time mistakes that break .NET apps in production.
+intro: C# DateTime vs DateTimeOffset: when to use each, why an offset is not a time zone, and 10 date and time mistakes that break .NET apps in production.
 date: August 27, 2026
-dateModified: November 22, 2026
+dateModified: December 29, 2026
 reviewedOn: September 20, 2026
 readTime: 7 min read
 mediumUrl: https://medium.com/p/87a8fa093119
@@ -25,6 +25,8 @@ If you’ve built anything in .NET that touches dates - logs, APIs, schedules, i
 It hides in production for months, then surfaces the moment a customer in Tokyo files a support ticket about an event that “happened in the future.”
 
 The frustrating part? .NET gives you several date-and-time types because “time” is several different problems. An instant, a calendar date, a wall-clock time, a duration, and a future appointment are not interchangeable. These rules make that distinction explicit.
+
+**DateTime vs DateTimeOffset, in short:** use `DateTimeOffset` in C# when a value marks a moment that happened, such as an order, a log entry or a payment. Use `DateTime` when the value has no time zone meaning, or when an existing contract is UTC-only.
 
 ## 1. Default to UTC for instants, not for every time concept
 
@@ -50,6 +52,14 @@ A `DateTimeOffset` combines a date and time with its offset from UTC:
 ```
 
 That value identifies one instant. A `DateTime` with `Kind.Unspecified` does not.
+
+| | DateTime | DateTimeOffset |
+| --- | --- | --- |
+| What it stores | Date, time and a `Kind` | Date, time and offset from UTC |
+| Identifies one instant | Only when `Kind` is `Utc` | Always |
+| Knows the time zone | No | No, only the offset |
+| Current time in UTC | `DateTime.UtcNow`, with `Kind.Utc` | `DateTimeOffset.UtcNow`, with offset `+00:00` |
+| Use it for | UTC-only contracts, abstract dates and times | Timestamps, logs, events, APIs |
 
 One important correction: an offset is not a time zone. `+02:00` could describe many zones, and it contains no daylight-saving or historical transition rules. For an order placement or log timestamp, `DateTimeOffset` is usually enough. For a future appointment whose local wall time matters, also store an IANA or Windows time-zone ID, according to the identifiers your deployment supports.
 

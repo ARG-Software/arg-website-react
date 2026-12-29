@@ -363,7 +363,7 @@ The Outbox Pattern solves the transaction boundary problem by atomically storing
 
 We implement this pattern by capturing domain events during database transactions and persisting them into an outbox_messages table as part of the same transaction. A Quartz.NET background job then periodically reads these events and dispatches them in-process using MediatR. This "store now, publish later" approach preserves committed events across application restarts and supports retries. Processing is normally at least once, so handlers must tolerate duplicates and ordering must be designed explicitly. If other services need these notifications, a handler must publish an integration event through a durable broker rather than relying on MediatR alone.
 
-External services are also handled in this layer: authentication via Keycloak using JWT Bearer tokens, caching with Redis through ICacheService, email via a concrete EmailService, and time abstraction via IDateTimeProvider.
+External services are also handled in this layer: authentication via Keycloak using JWT Bearer tokens, caching with Redis through ICacheService, email via a concrete EmailService, and time abstraction via IDateTimeProvider. On .NET 8 and later, the built-in `TimeProvider` can fill that role; see our [C# date and time guide](/blog/datetime-mistakes-that-are-silently-breaking-your-csharp-app/).
 
 ### 4. Presentation Layer: The Interface
 
