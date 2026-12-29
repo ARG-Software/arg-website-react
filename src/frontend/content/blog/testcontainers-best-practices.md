@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/ruirochawork/
 tag: Code Quality
 tags: Code Quality, Backend
 title: Testcontainers Best Practices for NestJS Integration Testing
-subtitle: Testcontainers best practices for NestJS integration tests with real PostgreSQL and Redis containers: dynamic configuration, shared setup, auth helpers, and maintainable tests.
-intro: Testcontainers best practices for NestJS integration tests with real PostgreSQL and Redis containers: dynamic configuration, shared setup, auth helpers, and maintainable tests.
+subtitle: NestJS integration tests with Testcontainers: run real PostgreSQL and Redis in Jest or Vitest, with shared setup, isolation and cleanup.
+intro: NestJS integration tests with Testcontainers: run real PostgreSQL and Redis in Jest or Vitest, with shared setup, isolation and cleanup.
 date: March 10, 2026
-dateModified: October 28, 2026
+dateModified: December 29, 2026
 reviewedOn: September 19, 2026
 readTime: 9 min read
 mediumUrl: https://arg-software.medium.com/testcontainers-best-practices-for-nestjs-integration-testing
@@ -25,7 +25,7 @@ Integration tests with Testcontainers are powerful - but they can quickly become
 
 Before diving in, let's get the definitions straight. These two types of tests serve very different purposes, and confusing them leads to test suites that give you false confidence.
 
- Unit Tests
+### Unit Tests
 
 A unit test verifies a single piece of logic in complete isolation. Dependencies - databases, HTTP clients, external services - are replaced with mocks or stubs.
 
@@ -41,11 +41,11 @@ describe('OrderService', () => {
 });
 ```
 
- Pros: Extremely fast. No infrastructure needed. Easy to write and run anywhere.
+**Pros:** Extremely fast. No infrastructure needed. Easy to write and run anywhere.
 
- Cons: You're testing against a fake world. Your mock might not behave like real Postgres. Edge cases in SQL queries, transactions, or Redis TTLs will go completely undetected.
+**Cons:** You're testing against a fake world. Your mock might not behave like real Postgres. Edge cases in SQL queries, transactions, or Redis TTLs will go completely undetected.
 
- Integration Tests
+### Integration Tests
 
 An integration test verifies that multiple parts of your system work correctly together - your service, your database, your cache, your HTTP layer. No mocks for infrastructure. Real connections, real queries, real behavior.
 
@@ -62,9 +62,9 @@ describe('POST /orders', () => {
 });
 ```
 
- Pros: Tests what actually runs in production. Catches bugs that unit tests miss - constraint violations, migration issues, cache invalidation bugs.
+**Pros:** Tests what actually runs in production. Catches bugs that unit tests miss - constraint violations, migration issues, cache invalidation bugs.
 
- Cons: Slower to run. Requires infrastructure (Docker). More complex setup.
+**Cons:** Slower to run. Requires infrastructure (Docker). More complex setup.
 
 ![NestJS Testcontainers unit versus integration testing comparison](/images/blog/testcontainers-best-practices-nestjs/testcontainers-best-practices-nestjs-unit-vs-integration.webp)
 
@@ -96,6 +96,57 @@ npm install --save-dev @nestjs/testing supertest
 ```
 
  Make sure Docker is running locally. Testcontainers uses it under the hood.
+
+## Jest or Vitest with NestJS 12?
+
+Both work with Testcontainers. New NestJS 12 projects use Vitest when you choose ESM and Jest when you choose CommonJS. If you stay on Jest with NestJS 12, run your tests on Node.js 24.9 or later, because older versions cannot load the ESM-only Nest packages in Jest. Testcontainers 12 itself needs Node.js 22.22 or later.
+
+The examples below use Jest. In Vitest, the container code stays the same, but global setup passes the connection details with `provide` and tests read them with `inject`:
+
+```typescript
+// test/global-setup.ts
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import type { TestProject } from 'vitest/node';
+
+declare module 'vitest' {
+  export interface ProvidedContext {
+    databaseUrl: string;
+  }
+}
+
+let postgres: StartedPostgreSqlContainer | undefined;
+
+export async function setup(project: TestProject) {
+  postgres = await new PostgreSqlContainer('postgres:17.11-bookworm').start();
+  project.provide('databaseUrl', postgres.getConnectionUri());
+}
+
+export async function teardown() {
+  await postgres?.stop();
+}
+```
+
+```typescript
+// vitest.config.ts
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    globalSetup: './test/global-setup.ts',
+    fileParallelism: false,
+  },
+});
+```
+
+Then set the variable in each test file, before it loads the application module:
+
+```typescript
+import { beforeAll, inject } from 'vitest';
+
+beforeAll(() => {
+  process.env.DATABASE_URL = inject('databaseUrl');
+});
+```
 
 ## Creating Test Containers
 
@@ -375,6 +426,14 @@ describe('POST /orders', () => {
 
 Notice how the test doesn't mention containers, connections, or infrastructure at all. The complexity is hidden behind well-designed helpers. You're not mocking Postgres or Redis - you're testing real behavior.
 
+## Integration Test Database Best Practices
+
+- Use the same database engine and version as production.
+- Pin the full image version.
+- Read the connection URL from the container and never hardcode ports.
+- Give parallel workers separate databases, or run the files one at a time.
+- Reset the data after each test when containers are shared.
+
 ## FAQ
 
 - **What is Testcontainers?** A library that starts real Docker containers for test dependencies such as PostgreSQL or Redis, manages their lifecycle, and destroys them when tests finish.
@@ -389,3 +448,11 @@ Testcontainers transforms integration testing by giving you the confidence that 
 Unit tests are still valuable - they're fast, focused, and great for pure logic. But integration tests are what give you real confidence when the system changes. They're the difference between "the tests pass" and "the system works."
 
 Start simple: pick one integration test that currently uses mocks or in-memory databases, and convert it to use Testcontainers. You'll immediately notice the difference in confidence when that test passes. Then gradually expand to cover your critical business flows. The investment in setup pays back fast, trust us.
+
+## Sources
+
+- [Testcontainers for Node.js: PostgreSQL module](https://node.testcontainers.org/modules/postgresql/)
+- [Testcontainers for Node.js: Redis module](https://node.testcontainers.org/modules/redis/)
+- [Testcontainers for Node.js: Global setup](https://node.testcontainers.org/quickstart/global-setup/)
+- [NestJS: Testing](https://docs.nestjs.com/fundamentals/testing)
+- [NestJS: Migrating from version 11 to 12](https://docs.nestjs.com/migration-guide)
