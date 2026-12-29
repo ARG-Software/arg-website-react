@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/jos%C3%A9-francisco-antunes-b8068bb5/
 tag: Architecture
 tags: Architecture, Backend
 title: API Versioning in .NET 10 Minimal APIs: A Practical, Production-Ready Guide
-subtitle: ASP.NET Core API versioning for .NET 10 Minimal APIs with Asp.Versioning: explicit URL versions, header versioning, per-version OpenAPI documents, and deprecation policies.
-intro: ASP.NET Core API versioning for .NET 10 Minimal APIs with Asp.Versioning: explicit URL versions, header versioning, per-version OpenAPI documents, and deprecation policies.
+subtitle: Minimal API versioning in .NET 10: a tested setup with URL versions, one OpenAPI document per version, and deprecation and sunset dates.
+intro: Minimal API versioning in .NET 10: a tested setup with URL versions, one OpenAPI document per version, and deprecation and sunset dates.
 date: April 27, 2026
-dateModified: October 28, 2026
+dateModified: December 29, 2026
 reviewedOn: September 20, 2026
 readTime: 13 min read
 ---
@@ -69,7 +69,7 @@ dotnet add package Asp.Versioning.Mvc.ApiExplorer
 dotnet add package Swashbuckle.AspNetCore
 ```
 
-Pin versions through your normal dependency-management process rather than copying an article's latest version number. The sample uses the current Swashbuckle 10 namespace layout. .NET 10 also has first-party OpenAPI generation through `Microsoft.AspNetCore.OpenApi`; `Asp.Versioning.OpenApi` can integrate version descriptions and policies with that stack. Swashbuckle remains a valid choice when your project already uses it.
+Pin versions through your normal dependency-management process rather than copying an article's latest version number. The sample was tested on .NET 10 with Swashbuckle 11 and Asp.Versioning 10.2. .NET 10 also has first-party OpenAPI generation through `Microsoft.AspNetCore.OpenApi`; `Asp.Versioning.OpenApi` can integrate version descriptions and policies with that stack. Swashbuckle remains a valid choice when your project already uses it.
 
 ## A Complete Minimal API Setup
 
@@ -111,8 +111,8 @@ builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
 var app = builder.Build();
 
 var versionSet = app.NewApiVersionSet()
-    .HasDeprecatedApiVersion(1.0)
-    .HasApiVersion(2.0)
+    .HasDeprecatedApiVersion(new ApiVersion(1, 0))
+    .HasApiVersion(new ApiVersion(2, 0))
     .ReportApiVersions()
     .Build();
 
@@ -216,6 +216,16 @@ api-deprecated-versions: 1.0
 
 These `api-*` fields are library conventions, not general HTTP standards. The policy configuration additionally supports the standardized `Deprecation` and `Sunset` response fields.
 
+## Using the Built-In OpenAPI Support Instead of Swashbuckle
+
+.NET 10 can generate the documents without Swashbuckle. Install `Asp.Versioning.OpenApi`, call `.AddOpenApi()` after `.AddApiExplorer(...)`, and map one document per version:
+
+```csharp
+app.MapOpenApi().WithDocumentPerVersion();
+```
+
+The documents are then served at `/openapi/v1.json` and `/openapi/v2.json`.
+
 ## Unsupported and Malformed Versions
 
 Do not promise a custom JSON error unless you have implemented and tested one.
@@ -230,8 +240,8 @@ Marking a version deprecated tells consumers to migrate; it should not silently 
 
 ```csharp
 var versionSet = app.NewApiVersionSet()
-    .HasDeprecatedApiVersion(1.0)
-    .HasApiVersion(2.0)
+    .HasDeprecatedApiVersion(new ApiVersion(1, 0))
+    .HasApiVersion(new ApiVersion(2, 0))
     .ReportApiVersions()
     .Build();
 ```
@@ -247,6 +257,8 @@ For example:
 Deprecation: @1789862400
 Sunset: Mon, 01 Nov 2027 00:00:00 GMT
 ```
+
+The values above are for a server running in UTC. `.Effective(2026, 9, 20)` uses the server's local time zone, so the dates shift on other machines.
 
 `Deprecation: true` is not valid RFC 9745 syntax. A deprecation date must not be later than the sunset date. A `Link` with `rel="deprecation"` or `rel="sunset"` can point clients to a migration policy.
 
@@ -401,5 +413,6 @@ The framework makes version routing straightforward. The production work is main
 - [ASP.NET API Versioning: version policies](https://dotnet.github.io/aspnet-api-versioning/aspnet-core/version-policies.html)
 - [ASP.NET API Versioning: Swashbuckle integration](https://dotnet.github.io/aspnet-api-versioning/aspnet-core/docs/swashbuckle.html)
 - [Microsoft: OpenAPI support in ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0)
+- [Microsoft: Generate OpenAPI documents](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi)
 - [RFC 9745: The Deprecation HTTP Response Header Field](https://www.rfc-editor.org/rfc/rfc9745)
 - [RFC 8594: The Sunset HTTP Header Field](https://www.rfc-editor.org/rfc/rfc8594)

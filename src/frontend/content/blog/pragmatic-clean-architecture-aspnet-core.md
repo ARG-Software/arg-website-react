@@ -410,7 +410,7 @@ public class BookingsController : ControllerBase
 }
 ```
 
-The key elements of the Presentation Layer include MediatR's ISender Interface (used to dispatch commands and queries to their handlers), HTTP Status Mapping (translating domain results to appropriate HTTP responses), Authentication (using JWT tokens with Keycloak), Global Error Handling (middleware that catches exceptions and transforms them into consistent responses), and API Versioning (future-proofing the API with version numbers in routes).
+The key elements of the Presentation Layer include MediatR's ISender Interface (used to dispatch commands and queries to their handlers), HTTP Status Mapping (translating domain results to appropriate HTTP responses), Authentication (using JWT tokens with Keycloak), Global Error Handling (middleware that catches exceptions and transforms them into consistent responses), and [API Versioning](/blog/api-versioning-in-net-10-minimal-apis-a-practical-production-ready-guide/) (future-proofing the API with version numbers in routes).
 
 ## Putting It All Together: Wiring Up The Architecture
 
