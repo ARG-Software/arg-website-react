@@ -1,5 +1,5 @@
 ---
-seoTitle: How to Run AI Locally: Ollama and LM Studio Guide
+seoTitle: Can I Run AI Locally? Ollama and LM Studio Guide
 slug: running-ai-locally-complete-guide
 author: Rui Rocha
 authorUrl: https://www.linkedin.com/in/ruirochawork/
@@ -8,10 +8,10 @@ authorSameAs: https://www.linkedin.com/in/ruirochawork/
 tag: AI
 tags: AI, Operations
 title: Break Free from ChatGPT: Your Complete Guide to Running AI on Your Own Computer
-subtitle: Run AI locally with Ollama or LM Studio. Compare the two, size models to your hardware, and understand the privacy, cost, and performance trade-offs.
-intro: Run AI locally with Ollama or LM Studio. Compare the two, size models to your hardware, and understand the privacy, cost, and performance trade-offs.
+subtitle: Can you run AI locally on your PC or laptop? See the memory each model needs, then set up a private assistant with Ollama or LM Studio.
+intro: Can you run AI locally on your PC or laptop? See the memory each model needs, then set up a private assistant with Ollama or LM Studio.
 date: December 2, 2025
-dateModified: November 22, 2026
+dateModified: December 29, 2026
 reviewedOn: September 19, 2026
 readTime: 12 min read
 mediumUrl: https://arg-software.medium.com/break-free-from-chatgpt-your-complete-guide-to-running-ai-on-your-own-computer-b7f1b20da0bf
@@ -20,6 +20,8 @@ mediumUrl: https://arg-software.medium.com/break-free-from-chatgpt-your-complete
 ![Graphics card labelled GPU local LLM, for running open models offline on your own hardware instead of ChatGPT](/images/blog/break-free-from-chatgpt/break-free-from-chatgpt-header.webp)
 
 In an era where ChatGPT and Claude dominate the AI landscape, there's a powerful alternative that many people don't know about: running large language models (LLMs) directly on your own computer. With the right tools and suitable hardware, you can run a locally hosted AI assistant without sending each inference request to a model provider.
+
+**Can I run AI locally?** Yes, on many laptops and desktops. A small model such as `llama3.2:3b` is a modest starting point with 8 GB of RAM, and `gpt-oss:20b` is designed to run with 16 GB of memory. You don't need a GPU for smaller models, but it makes larger ones much faster.
 
 ## Why Your Next AI Assistant Should Run Locally
 
@@ -65,6 +67,10 @@ Use the exact tag in the Ollama library to check artifact size and quantization 
 | `llama3.1:70b` | About 43 GB | Plan for roughly 64 GB or more system memory, especially with larger contexts |
 
 A compatible GPU can improve speed, but the model and its context must fit available VRAM for full GPU placement. Ollama can split some models between CPU and GPU memory at lower performance. Long context windows and parallel requests can add substantial memory use even when the model weights fit.
+
+## Can You Run ChatGPT Locally?
+
+Not ChatGPT itself: it is a service hosted by OpenAI. What you can run on your own PC is one of OpenAI's open-weight models, such as `gpt-oss:20b`, in Ollama or LM Studio. You get a similar chat experience, and it works offline once the model is downloaded. Don't expect the same answers or features as the hosted ChatGPT.
 
 ## Step-by-Step Installation Guide
 
@@ -302,3 +308,9 @@ Start with a current model artifact that fits comfortably in available memory, c
 Remember: quantization can make larger models accessible, but every deployment still needs deliberate privacy controls, realistic cost accounting, output evaluation, and maintenance.
 
 Your AI journey doesn't have to be cloud-dependent. Take control, run it locally, and have fun!
+
+## Sources
+
+- [OpenAI: gpt-oss open-weight models](https://github.com/openai/gpt-oss)
+- [Ollama: gpt-oss model page](https://ollama.com/library/gpt-oss)
+- [Ollama: llama3.2 model page](https://ollama.com/library/llama3.2)
